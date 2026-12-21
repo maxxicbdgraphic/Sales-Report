@@ -164,23 +164,23 @@ const vc=sm(vol,C),vp=sm(vol,Pq),lc=sm(ln,C),lp=sm(ln,Pq),gv=pct(vc,vp),gl=pct(l
 const cs1=new Set(C),ps1=new Set(Pq),da=new Set,dc=new Set,dpv=new Set,zt={},dt={};
 D.dl.forEach(([i,d,z,q])=>{if(!okR(D.zr[z]))return;if(Ss.has(i)){da.add(d);zt[z]=(zt[z]||0)+q;dt[d]=(dt[d]||0)+q}if(cs1.has(i))dc.add(d);if(ps1.has(i))dpv.add(d)});
 const gd=pct(dc.size,dpv.size),nw=[...dc].filter(d=>!dpv.has(d)).length;
-const fg=x=>x==null?'<span class="mu">no prior-year data</span>':`<span class="${x>=0?'up':'dn'}">${x>=0?'▲ +':'▼ '}${Math.abs(x).toFixed(1)}%</span>`,vs='<br>vs same period last year';
-const dsT={};D.ds.forEach(([i,k,z,q])=>{if(Ss.has(i)&&okR(D.zr[z]))dsT[k]=(dsT[k]||0)+q});const dE=Object.entries(dsT).filter(x=>x[1]>0).sort((p,q)=>q[1]-p[1]),dTop=dE[0],dLow=dE[dE.length-1],dd=x=>x?`<b>${esc(D.sn[x[0]])}</b> · ${(100*x[1]/tot).toFixed(1)}% of volume`:'no data';
+const fg=x=>x==null?'<span class="mu">no prior-year data</span>':`<span class="${x>=0?'up':'dn'}">${x>=0?'▲ +':'▼ '}${Math.abs(x).toFixed(2)}%</span>`,vs='<br>vs same period last year';
+const dsT={};D.ds.forEach(([i,k,z,q])=>{if(Ss.has(i)&&okR(D.zr[z]))dsT[k]=(dsT[k]||0)+q});const dE=Object.entries(dsT).filter(x=>x[1]>0).sort((p,q)=>q[1]-p[1]),dTop=dE[0],dLow=dE[dE.length-1],dd=x=>x?`<b>${esc(D.sn[x[0]])}</b> · ${(100*x[1]/tot).toFixed(2)}% of volume`:'no data';
 const KP=[['b1','📦','Total Volume',F(tot)+' '+U,gv],['b3','🏪','Active Dealers',da.size.toLocaleString('en-US'),gd],['b2','🥇','Top District Sales Qty',dTop?F(dTop[1])+' '+U:'–',null,dd(dTop)],['b4','🔻','Lowest District Sales Qty',dLow?F(dLow[1])+' '+U:'–',null,dd(dLow)]];
 $('kp').innerHTML=KP.map(k=>`<div class="card k kc ${k[0]}"><div class="ic">${k[1]}</div><div><div class="l">${k[2]}</div><div class="v">${k[3]}</div><div class="d">${k[5]||fg(k[4])+(k[4]==null?'':vs)}</div></div></div>`).join('');
 mk('c1',{type:'line',data:{labels:Sx.map(i=>ML[i]),datasets:[{label:'Volume ('+U+')',data:Sx.map(i=>v(vol[i])),borderColor:'#2f8cff',backgroundColor:'rgba(47,140,255,.28)',fill:true,tension:.3,pointRadius:2,borderWidth:2,yAxisID:'y'},{label:'Delivery lines',data:Sx.map(i=>ln[i]),borderColor:'#22d3a0',tension:.3,pointRadius:2,borderWidth:2,yAxisID:'y2'}]},options:{interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top',align:'end'}},scales:{y:{ticks:{callback:x=>x>=1e6?x/1e6+'M':x>=1e3?x/1e3+'K':x}},y2:{position:'right',grid:{display:false},ticks:{callback:x=>x>=1e3?x/1e3+'K':x}}}}});
 const rt=D.reg.map((nm,r)=>[nm,sm(rv[r],Sx)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),dn6=rt;
 mk('c3',{type:'doughnut',data:{labels:dn6.map(x=>x[0]),datasets:[{data:dn6.map(x=>v(x[1])),backgroundColor:PAL,borderColor:'#0b1430',borderWidth:2}]},options:{cutout:'66%',plugins:{legend:{display:false}}},plugins:[{id:'ct',afterDraw(ch){const a=ch.chartArea,c=ch.ctx;c.save();c.textAlign='center';c.fillStyle='#e8eefc';c.font='bold 15px Arial';c.fillText(F(tot),(a.left+a.right)/2,(a.top+a.bottom)/2+2);c.fillStyle='#8a98b8';c.font='11px Arial';c.fillText('Total Volume',(a.left+a.right)/2,(a.top+a.bottom)/2+18);c.restore()}}]});
-$('lg').innerHTML=dn6.map((x,j)=>`<li><i style="background:${PAL[j]}"></i>${x[0]}<b>${(100*x[1]/tot).toFixed(1)}%</b></li>`).join('');
-const t5=(id,o,names)=>{const L=Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,5),mx=L.length?L[0][1]:1;$(id).innerHTML='<tr><th>#</th><th>Name</th><th>'+U+'</th><th>Share</th></tr>'+L.map((x,j)=>`<tr><td>${j+1}</td><td title="${esc(names[x[0]])}">${esc(names[x[0]])}</td><td>${Fi(x[1])}</td><td><span class="sh" style="width:${Math.round(34*x[1]/mx)}px"></span>${(100*x[1]/tot).toFixed(1)}%</td></tr>`).join('');return L[0]};
+$('lg').innerHTML=dn6.map((x,j)=>`<li><i style="background:${PAL[j]}"></i>${x[0]}<b>${(100*x[1]/tot).toFixed(2)}%</b></li>`).join('');
+const t5=(id,o,names)=>{const L=Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,5),mx=L.length?L[0][1]:1;$(id).innerHTML='<tr><th>#</th><th>Name</th><th>'+U+'</th><th>Share</th></tr>'+L.map((x,j)=>`<tr><td>${j+1}</td><td title="${esc(names[x[0]])}">${esc(names[x[0]])}</td><td>${Fi(x[1])}</td><td><span class="sh" style="width:${Math.round(34*x[1]/mx)}px"></span>${(100*x[1]/tot).toFixed(2)}%</td></tr>`).join('');return L[0]};
 const tz1=t5('t5z',zt,D.zn),td1=t5('t5d',dt,D.dn);
 const mat={};YRS.forEach(y=>mat[y]=Array(12).fill(null));
 D.cube.forEach(([i,r,q])=>{if(!okR(r))return;const[y,m]=YM[i];mat[y][m-1]=(mat[y][m-1]||0)+q});
 mk('c2',{type:'bar',data:{labels:MN,datasets:YRS.filter(y=>S.y=='all'||y==S.y).map(y=>({label:y,data:mat[y].map(x=>x==null?null:v(x)),backgroundColor:ycol(y),borderRadius:2}))},options:{plugins:{legend:{position:'top',align:'end',labels:{boxWidth:10}}},scales:{y:{ticks:{callback:x=>x>=1e6?x/1e6+'M':x>=1e3?x/1e3+'K':x}}}}});
 const bi=Sx.reduce((b,i)=>vol[i]>vol[b]?i:b,Sx[0]);let pc=0;D.pc.forEach(([i,r,q])=>{if(Ss.has(i)&&okR(r))pc+=q});
-const QI=[['📈',gv==null?`Total volume ${F(tot)} ${U} in the selected period`:`Volume ${gv>=0?'up':'down'} <b>${Math.abs(gv).toFixed(1)}%</b> vs same period last year`],['🏆',`<b>${rt[0][0]}</b> is the top region with ${(100*rt[0][1]/tot).toFixed(1)}% of volume`],['📍',`Top zone <b>${D.zn[tz1[0]]}</b> (${(100*tz1[1]/tot).toFixed(1)}%); top dealer <b>${esc(D.dn[td1[0]])}</b>`],['🗓️',`<b>${ML[bi]}</b> had the highest volume (${F(vol[bi])} ${U})`],['🧱',`PCC is <b>${(100*(1-pc/tot)).toFixed(1)}%</b> of volume, PC ${(100*pc/tot).toFixed(1)}%`],['🏪',Pq.length?`<b>${nw}</b> new dealers vs last year, ${[...dpv].filter(d=>!dc.has(d)).length} lost`:`${da.size} dealers active in the period`]];
+const QI=[['📈',gv==null?`Total volume ${F(tot)} ${U} in the selected period`:`Volume ${gv>=0?'up':'down'} <b>${Math.abs(gv).toFixed(2)}%</b> vs same period last year`],['🏆',`<b>${rt[0][0]}</b> is the top region with ${(100*rt[0][1]/tot).toFixed(2)}% of volume`],['📍',`Top zone <b>${D.zn[tz1[0]]}</b> (${(100*tz1[1]/tot).toFixed(2)}%); top dealer <b>${esc(D.dn[td1[0]])}</b>`],['🗓️',`<b>${ML[bi]}</b> had the highest volume (${F(vol[bi])} ${U})`],['🧱',`PCC is <b>${(100*(1-pc/tot)).toFixed(2)}%</b> of volume, PC ${(100*pc/tot).toFixed(2)}%`],['🏪',Pq.length?`<b>${nw}</b> new dealers vs last year, ${[...dpv].filter(d=>!dc.has(d)).length} lost`:`${da.size} dealers active in the period`]];
 $('qi').innerHTML=QI.map(x=>`<li><span class="qc">${x[0]}</span><span>${x[1]}</span></li>`).join('');
-$('fs').innerHTML=[['🎯','Total Volume',F(tot)+' '+U,OVP],['📈','Growth Rate',gv==null?'–':(gv>=0?'+':'')+gv.toFixed(1)+'%','vs same period last year'],['🏪','Active Dealers',da.size.toLocaleString('en-US'),nw+' new'],['🗓️','Best Month',ML[bi],F(vol[bi])+' '+U]].map(x=>`<div><span style="font-size:22px">${x[0]}</span><div class="k"><div class="l">${x[1]}</div><div class="v">${x[2]}</div><div class="d">${x[3]}</div></div></div>`).join('');
+$('fs').innerHTML=[['🎯','Total Volume',F(tot)+' '+U,OVP],['📈','Growth Rate',gv==null?'–':(gv>=0?'+':'')+gv.toFixed(2)+'%','vs same period last year'],['🏪','Active Dealers',da.size.toLocaleString('en-US'),nw+' new'],['🗓️','Best Month',ML[bi],F(vol[bi])+' '+U]].map(x=>`<div><span style="font-size:22px">${x[0]}</span><div class="k"><div class="l">${x[1]}</div><div class="v">${x[2]}</div><div class="d">${x[3]}</div></div></div>`).join('');
 chip();
 // matrix
 let h='<tr><th>Month</th>'+YRS.map(y=>`<th>${y}</th>`).join('')+'</tr>',mx=Math.max(...YRS.flatMap(y=>mat[y].filter(x=>x)));
@@ -194,7 +194,7 @@ const tb=(id,hid,lab,names,rows,isZ)=>{const t=Array(names.length).fill(0);
  const all=names.map((n,k)=>[n,t[k],k]).filter(x=>x[1]>0).sort((p,q)=>q[1]-p[1]),sum=all.reduce((s,x)=>s+x[1],0),mx=all.length?all[0][1]:1;
  const L=all.filter(x=>x[0].toLowerCase().includes(qv));
  $(hid).textContent=lab+' ('+L.length.toLocaleString('en-US')+')';
- $(id).innerHTML='<tr><th>#</th><th>'+lab+'</th><th>'+U+'</th><th>Share</th></tr>'+L.slice(0,300).map((x,j)=>`<tr${isZ?` class="${S.z==x[2]?'sel':''}" data-z="${x[2]}" style="cursor:pointer"`:''}><td>${j+1}</td><td title="${x[0]}">${x[0]}${isZ?` <span class="mu">${D.reg[D.zr[x[2]]]}</span>`:''}</td><td>${Fi(x[1])}</td><td><span class="sh" style="width:${Math.round(40*x[1]/mx)}px"></span>${(100*x[1]/sum).toFixed(1)}%</td></tr>`).join('');};
+ $(id).innerHTML='<tr><th>#</th><th>'+lab+'</th><th>'+U+'</th><th>Share</th></tr>'+L.slice(0,300).map((x,j)=>`<tr${isZ?` class="${S.z==x[2]?'sel':''}" data-z="${x[2]}" style="cursor:pointer"`:''}><td>${j+1}</td><td title="${x[0]}">${x[0]}${isZ?` <span class="mu">${D.reg[D.zr[x[2]]]}</span>`:''}</td><td>${Fi(x[1])}</td><td><span class="sh" style="width:${Math.round(40*x[1]/mx)}px"></span>${(100*x[1]/sum).toFixed(2)}%</td></tr>`).join('');};
 tb('tz','h1','Zone',D.zn,zrows,1);tb('td','h2','Dealer',D.dn,D.dl);tb('ts','h3','District',D.sn,D.ds);
 document.querySelectorAll('#tz tr[data-z]').forEach(t=>t.onclick=()=>{S.z=S.z==t.dataset.z?'all':t.dataset.z;go()});
 $('zc').innerHTML=S.z=='all'?'· click a zone to filter dealers and districts':`· zone filter: ${D.zn[S.z]} <a href="#" id="cz">clear</a>`;
@@ -221,10 +221,10 @@ function ex(){
  chip();const lb=ML.slice(E.f,E.t+1);
  mk('ec',{type:'bar',data:{labels:lb,datasets:[{data:mo.slice(E.f,E.t+1).map(v),backgroundColor:cs('--ac'),borderRadius:3}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>Math.round(c.raw).toLocaleString('en-US')+' '+U}}},scales:{y:{ticks:{callback:x=>x>=1e6?x/1e6+'M':x>=1e3?x/1e3+'K':x}}}}});
  let h='<tr><th>Month</th><th>'+U+'</th><th>MoM</th><th>Share</th></tr>';
- for(let i=E.f;i<=E.t;i++){const p=i>E.f?mo[i-1]:0,g=p?(mo[i]/p-1)*100:null;h+=`<tr><td>${ML[i]}</td><td>${Fi(mo[i])}</td><td class="${g==null?'':g>=0?'up':'dn'}">${g==null?'–':(g>=0?'▲ ':'▼ ')+Math.abs(g).toFixed(1)+'%'}</td><td>${tot?(100*mo[i]/tot).toFixed(1):0}%</td></tr>`}
+ for(let i=E.f;i<=E.t;i++){const p=i>E.f?mo[i-1]:0,g=p?(mo[i]/p-1)*100:null;h+=`<tr><td>${ML[i]}</td><td>${Fi(mo[i])}</td><td class="${g==null?'':g>=0?'up':'dn'}">${g==null?'–':(g>=0?'▲ ':'▼ ')+Math.abs(g).toFixed(2)+'%'}</td><td>${tot?(100*mo[i]/tot).toFixed(2):'0.00'}%</td></tr>`}
  $('em').innerHTML=h+`<tr class="tot"><td>Total</td><td>${Fi(tot)}</td><td></td><td></td></tr>`;
  const agg=(rs,ki,names)=>{const m={};rs.forEach(r=>m[r[ki]]=(m[r[ki]]||0)+r[3]);return Object.entries(m).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>[names[x[0]],x[1]])};
- const tb2=(id,L)=>$(id).innerHTML='<tr><th>#</th><th>Name</th><th>'+U+'</th><th>Share</th></tr>'+L.slice(0,500).map((x,j)=>`<tr><td>${j+1}</td><td title="${esc(x[0])}">${esc(x[0])}</td><td>${Fi(x[1])}</td><td>${tot?(100*x[1]/tot).toFixed(1):0}%</td></tr>`).join('');
+ const tb2=(id,L)=>$(id).innerHTML='<tr><th>#</th><th>Name</th><th>'+U+'</th><th>Share</th></tr>'+L.slice(0,500).map((x,j)=>`<tr><td>${j+1}</td><td title="${esc(x[0])}">${esc(x[0])}</td><td>${Fi(x[1])}</td><td>${tot?(100*x[1]/tot).toFixed(2):'0.00'}%</td></tr>`).join('');
  const L=E.d=='all'?agg(rows,1,D.dn):agg(rows,2,D.zn);$('eb').textContent=(E.d=='all'?'Dealers in selection':'Zones served by this dealer')+' ('+L.length+')';tb2('er',L);
  $('edc').style.display=E.d=='all'?'':'none';
  if(E.d=='all')tb2('ex2',agg(D.ds.filter(([i,k,z])=>i>=E.f&&i<=E.t&&(E.g=='all'||D.zr[z]==E.g)&&(E.z=='all'||z==E.z)),1,D.sn));
@@ -247,7 +247,7 @@ function gr(){
  const Pv=P.filter(i=>i>=12),cm=new Set(Pv),pm=new Set(Pv.map(i=>i-12));
  const rows=D.dl.filter(([i,d,z])=>(G.g=='all'||D.zr[z]==G.g)&&(G.z=='all'||z==G.z)&&(G.d=='all'||d==G.d));
  const mo=Array(n).fill(0);rows.forEach(r=>mo[r[0]]+=r[3]);
- const pct=(c,p)=>p?(c/p-1)*100:null,fp=x=>x==null?'–':(x>=0?'▲ ':'▼ ')+Math.abs(x).toFixed(1)+'%',cl=x=>x==null?'':x>=0?'up':'dn',sum=a=>a.reduce((s,i)=>s+(mo[i]||0),0);
+ const pct=(c,p)=>p?(c/p-1)*100:null,fp=x=>x==null?'–':(x>=0?'▲ ':'▼ ')+Math.abs(x).toFixed(2)+'%',cl=x=>x==null?'':x>=0?'up':'dn',sum=a=>a.reduce((s,i)=>s+(mo[i]||0),0);
  const e=G.t,pl=P.length==1?ML[e]:ML[G.f]+' – '+ML[e],vc=sum(P),cur=sum(Pv),prv=Pv.length?sum(Pv.map(i=>i-12)):null,g1=prv?pct(cur,prv):null;
  const g2=e>=12?pct(mo[e],mo[e-12]):null,g3=e>0?pct(mo[e],mo[e-1]):null;
  const dc={},dp={};rows.forEach(([i,d,z,q])=>{if(cm.has(i))dc[d]=(dc[d]||0)+q;if(pm.has(i))dp[d]=(dp[d]||0)+q});
@@ -256,15 +256,15 @@ function gr(){
  chip();const K=[['Volume',F(vc)+' '+U,pl],['Same period last year',prv==null?'–':F(prv)+' '+U,Pv.length?ML[Pv[0]-12]+(Pv.length>1?' – '+ML[Pv[Pv.length-1]-12]:''):'no prior-year data'],['Growth vs last year',fp(g1),(Pv.length?'YoY':'needs prior-year data')+part,g1],['Latest month YoY',fp(g2),ML[e],g2],['Latest month MoM',fp(g3),'vs '+(e>0?ML[e-1]:'–'),g3],['Active dealers',act.toLocaleString('en-US'),Pv.length?'+'+nw+' new · −'+lo+' lost':'in period']];
  $('gk').innerHTML=K.map(k=>`<div class="card k"><div class="l">${k[0]}</div><div class="v ${cl(k[3])}">${k[1]}</div><div class="d">${k[2]}</div></div>`).join('');
  const ix=P.filter(i=>i>=12),yy=ix.map(i=>mo[i-12]?pct(mo[i],mo[i-12]):null);
- mk('g1',{type:'bar',data:{labels:ix.map(i=>ML[i]),datasets:[{data:yy,backgroundColor:yy.map(x=>x==null||x>=0?cs('--g'):cs('--r'))}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw==null?'n/a':c.raw.toFixed(1)+'%'}}},scales:{y:{ticks:{callback:x=>x+'%'}}}}});
+ mk('g1',{type:'bar',data:{labels:ix.map(i=>ML[i]),datasets:[{data:yy,backgroundColor:yy.map(x=>x==null||x>=0?cs('--g'):cs('--r'))}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw==null?'n/a':c.raw.toFixed(2)+'%'}}},scales:{y:{ticks:{callback:x=>Number(x).toFixed(2)+'%'}}}}});
  const rx=[];for(let i=Math.max(G.f,11);i<=e;i++)rx.push(i);
  mk('g2',{type:'line',data:{labels:rx.map(i=>ML[i]),datasets:[{data:rx.map(i=>v(mo.slice(i-11,i+1).reduce((a,b)=>a+b,0))),borderColor:cs('--ac'),pointRadius:0,tension:.25,borderWidth:2}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>Math.round(c.raw).toLocaleString('en-US')+' '+U}}},scales:{y:{ticks:{callback:x=>x>=1e6?x/1e6+'M':x>=1e3?x/1e3+'K':x}}}}});
  const ys=YRS.filter(y=>y>=2019),full=G.f==0&&G.t==n-1;let h='<tr><th>Month</th>'+ys.map(y=>`<th>${y}</th>`).join('')+'</tr>';
- MN.forEach((nm,m)=>{h+=`<tr><td>${nm}</td>`+ys.map(y=>{const i=YM.findIndex(z=>z[0]==y&&z[1]==m+1);if(i<12||!mo[i-12]||!mo[i])return'<td>–</td>';const p=pct(mo[i],mo[i-12]),al=(Math.min(Math.abs(p)/40,1)*.5).toFixed(2);return`<td style="background:${p>=0?'rgba(18,161,80,':'rgba(217,48,37,'}${al});${!full&&pset.has(i)?'outline:2px solid var(--ac);outline-offset:-2px':''}">${p>=0?'+':''}${p.toFixed(1)}%</td>`}).join('')+'</tr>'});
+ MN.forEach((nm,m)=>{h+=`<tr><td>${nm}</td>`+ys.map(y=>{const i=YM.findIndex(z=>z[0]==y&&z[1]==m+1);if(i<12||!mo[i-12]||!mo[i])return'<td>–</td>';const p=pct(mo[i],mo[i-12]),al=(Math.min(Math.abs(p)/40,1)*.5).toFixed(2);return`<td style="background:${p>=0?'rgba(18,161,80,':'rgba(217,48,37,'}${al});${!full&&pset.has(i)?'outline:2px solid var(--ac);outline-offset:-2px':''}">${p>=0?'+':''}${p.toFixed(2)}%</td>`}).join('')+'</tr>'});
  $('gm').innerHTML=h;
  const R=D.reg.length,rc=Array(R).fill(0),rp=Array(R).fill(0);D.dl.forEach(([i,d,z,q])=>{const r=D.zr[z];if(cm.has(i))rc[r]+=q;if(pm.has(i))rp[r]+=q});
  const rg=D.reg.map((nm,r)=>[nm,rp[r]>0?pct(rc[r],rp[r]):null]).filter(x=>x[1]!=null).sort((p,q)=>q[1]-p[1]);
- mk('g3',{type:'bar',data:{labels:rg.map(x=>x[0]),datasets:[{data:rg.map(x=>x[1]),backgroundColor:rg.map(x=>x[1]>=0?cs('--g'):cs('--r'))}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw.toFixed(1)+'%'}}},scales:{x:{ticks:{callback:x=>x+'%'}}}}});
+ mk('g3',{type:'bar',data:{labels:rg.map(x=>x[0]),datasets:[{data:rg.map(x=>x[1]),backgroundColor:rg.map(x=>x[1]>=0?cs('--g'):cs('--r'))}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw.toFixed(2)+'%'}}},scales:{x:{ticks:{callback:x=>Number(x).toFixed(2)+'%'}}}}});
  const nm2=Math.max(Pv.length,1),sel=G.d!='all';
  const ag=(ki,names,min,zt)=>{const c={},p={};rows.forEach(r=>{const k=r[ki],i=r[0];if(cm.has(i))c[k]=(c[k]||0)+r[3];if(pm.has(i))p[k]=(p[k]||0)+r[3]});
   return Object.keys(p).filter(k=>p[k]>=min).map(k=>({n:names[k],c:c[k]||0,p:p[k],g:pct(c[k]||0,p[k]),r:zt?D.reg[D.zr[k]]:''})).sort((x,y)=>G.s=='up'?y.g-x.g:x.g-y.g).slice(0,15)};
@@ -291,7 +291,7 @@ function wr(){
  const Pv=P.filter(i=>i>=12),cm=new Set(Pv),pm=new Set(Pv.map(i=>i-12)),pset=new Set(P);
  const base=D.ds.filter(([i,k,z])=>(W.g=='all'||D.zr[z]==W.g)&&(W.z=='all'||z==W.z)),rows=W.d=='all'?base:base.filter(r=>r[1]==W.d);
  const mo=Array(n).fill(0);rows.forEach(r=>mo[r[0]]+=r[3]);
- const pct=(c,p)=>p?(c/p-1)*100:null,fp=x=>x==null?'–':(x>=0?'▲ ':'▼ ')+Math.abs(x).toFixed(1)+'%',cl=x=>x==null?'':x>=0?'up':'dn',sum=a=>a.reduce((s,i)=>s+(mo[i]||0),0);
+ const pct=(c,p)=>p?(c/p-1)*100:null,fp=x=>x==null?'–':(x>=0?'▲ ':'▼ ')+Math.abs(x).toFixed(2)+'%',cl=x=>x==null?'':x>=0?'up':'dn',sum=a=>a.reduce((s,i)=>s+(mo[i]||0),0);
  const e=W.t,pl=P.length==1?ML[e]:ML[W.f]+' – '+ML[e],vc=sum(P),cur=sum(Pv),prv=Pv.length?sum(Pv.map(i=>i-12)):null,g1=prv?pct(cur,prv):null,g2=e>=12?pct(mo[e],mo[e-12]):null,g3=e>0?pct(mo[e],mo[e-1]):null;
  const dt={},dc={},dp={};base.forEach(([i,k,z,q])=>{if(pset.has(i))dt[k]=(dt[k]||0)+q;if(cm.has(i))dc[k]=(dc[k]||0)+q;if(pm.has(i))dp[k]=(dp[k]||0)+q});
  const act=Object.keys(dt).filter(k=>dt[k]>0&&(W.d=='all'||k==W.d)).length,part=Pv.length&&Pv.length<P.length?` · growth on ${Pv.length} of ${P.length} months`:'';
@@ -301,21 +301,21 @@ function wr(){
  const ax={y:{ticks:{callback:x=>x>=1e6?x/1e6+'M':x>=1e3?x/1e3+'K':x}}};
  mk('w1',{type:'bar',data:{labels:P.map(i=>ML[i]),datasets:[{label:'Volume ('+U+')',data:P.map(i=>v(mo[i])),backgroundColor:cs('--ac'),borderRadius:3},{type:'line',label:'Same month last year',data:P.map(i=>i>=12?v(mo[i-12]):null),borderColor:cs('--c26'),pointRadius:2,borderWidth:2,tension:.25}]},options:{interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top',align:'end',labels:{boxWidth:10}}},scales:ax}});
  const ix=P.filter(i=>i>=12),yy=ix.map(i=>mo[i-12]?pct(mo[i],mo[i-12]):null);
- mk('w2',{type:'bar',data:{labels:ix.map(i=>ML[i]),datasets:[{data:yy,backgroundColor:yy.map(x=>x==null||x>=0?cs('--g'):cs('--r'))}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw==null?'n/a':c.raw.toFixed(1)+'%'}}},scales:{y:{ticks:{callback:x=>x+'%'}}}}});
+ mk('w2',{type:'bar',data:{labels:ix.map(i=>ML[i]),datasets:[{data:yy,backgroundColor:yy.map(x=>x==null||x>=0?cs('--g'):cs('--r'))}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw==null?'n/a':c.raw.toFixed(2)+'%'}}},scales:{y:{ticks:{callback:x=>Number(x).toFixed(2)+'%'}}}}});
  const mat={};YRS.forEach(y=>mat[y]=Array(12).fill(null));YM.forEach(([y,m],i)=>{if(mo[i]>0)mat[y][m-1]=mo[i]});
  const mx=Math.max(1,...YRS.flatMap(y=>mat[y].filter(x=>x))),full=W.f==0&&W.t==n-1;
  const yt=y=>mat[y].reduce((s,x)=>s+(x||0),0),yoy=y=>{if(!mat[y-1])return null;let c=0,p=0;for(let m=0;m<12;m++)if(mat[y][m]&&mat[y-1][m]){c+=mat[y][m];p+=mat[y-1][m]}return pct(c,p)};
  let h='<tr><th>Month</th>'+YRS.map(y=>`<th>${y}</th>`).join('')+'</tr>';
  MN.forEach((nm,m)=>{h+=`<tr><td>${nm}</td>`+YRS.map(y=>{const x=mat[y][m],i=YM.findIndex(z=>z[0]==y&&z[1]==m+1);return x==null?'<td>–</td>':`<td style="background:rgba(47,111,237,${(.05+.45*x/mx).toFixed(2)});${!full&&pset.has(i)?'outline:2px solid var(--ac);outline-offset:-2px':''}">${Fi(x)}</td>`}).join('')+'</tr>'});
- h+='<tr class="tot"><td>Total</td>'+YRS.map(y=>`<td>${Fi(yt(y))}</td>`).join('')+'</tr><tr class="tot"><td>YoY <span class="mu">like-for-like</span></td>'+YRS.map(y=>{const g=yoy(y);return `<td class="${cl(g)}">${g==null?'–':(g>=0?'+':'')+g.toFixed(1)+'%'}</td>`}).join('')+'</tr>';
+ h+='<tr class="tot"><td>Total</td>'+YRS.map(y=>`<td>${Fi(yt(y))}</td>`).join('')+'</tr><tr class="tot"><td>YoY <span class="mu">like-for-like</span></td>'+YRS.map(y=>{const g=yoy(y);return `<td class="${cl(g)}">${g==null?'–':(g>=0?'+':'')+g.toFixed(2)+'%'}</td>`}).join('')+'</tr>';
  $('wm').innerHTML=h;
  const ys=YRS.filter(y=>y>=2019);let h2='<tr><th>Month</th>'+ys.map(y=>`<th>${y}</th>`).join('')+'</tr>';
- MN.forEach((nm,m)=>{h2+=`<tr><td>${nm}</td>`+ys.map(y=>{const a=mat[y][m],b=mat[y-1][m];if(!a||!b)return'<td>–</td>';const p=pct(a,b),al=(Math.min(Math.abs(p)/40,1)*.5).toFixed(2);return `<td style="background:${p>=0?'rgba(18,161,80,':'rgba(217,48,37,'}${al})">${p>=0?'+':''}${p.toFixed(1)}%</td>`}).join('')+'</tr>'});
+ MN.forEach((nm,m)=>{h2+=`<tr><td>${nm}</td>`+ys.map(y=>{const a=mat[y][m],b=mat[y-1][m];if(!a||!b)return'<td>–</td>';const p=pct(a,b),al=(Math.min(Math.abs(p)/40,1)*.5).toFixed(2);return `<td style="background:${p>=0?'rgba(18,161,80,':'rgba(217,48,37,'}${al})">${p>=0?'+':''}${p.toFixed(2)}%</td>`}).join('')+'</tr>'});
  $('wg2').innerHTML=h2;
  const tot=Object.values(dt).reduce((a,b)=>a+b,0),nm2=Math.max(Pv.length,1),mn=W.s=='vol'?0:10000*nm2;
  let L=Object.keys(dt).filter(k=>dt[k]>0||dp[k]>0).map(k=>({k,n:D.sn[k],t:dt[k]||0,c:dc[k]||0,p:dp[k]||0}));L.forEach(x=>x.g=pct(x.c,x.p));
  L=W.s=='vol'?L.sort((a,b)=>b.t-a.t):L.filter(x=>x.p>=mn&&x.g!=null&&(W.s=='up'?x.g>0:x.g<0)).sort((a,b)=>W.s=='up'?b.g-a.g:a.g-b.g);
- $('wl').innerHTML=`<tr><th>#</th><th>District</th><th>Volume (${U})</th><th>Same period LY</th><th>Growth</th><th>Share</th></tr>`+(W.s!='vol'&&!Pv.length?'<tr><td colspan="6">No prior-year data for this period</td></tr>':!L.length?'<tr><td colspan="6">No districts in this list</td></tr>':L.map((x,j)=>`<tr class="${W.d==x.k?'sel':''}" data-k="${x.k}" style="cursor:pointer"><td>${j+1}</td><td>${esc(x.n)}</td><td>${Fi(x.t)}</td><td>${Pv.length?Fi(x.p):'–'}</td><td class="${cl(x.g)}">${fp(x.g)}</td><td>${tot?(100*x.t/tot).toFixed(1):0}%</td></tr>`).join(''));
+ $('wl').innerHTML=`<tr><th>#</th><th>District</th><th>Volume (${U})</th><th>Same period LY</th><th>Growth</th><th>Share</th></tr>`+(W.s!='vol'&&!Pv.length?'<tr><td colspan="6">No prior-year data for this period</td></tr>':!L.length?'<tr><td colspan="6">No districts in this list</td></tr>':L.map((x,j)=>`<tr class="${W.d==x.k?'sel':''}" data-k="${x.k}" style="cursor:pointer"><td>${j+1}</td><td>${esc(x.n)}</td><td>${Fi(x.t)}</td><td>${Pv.length?Fi(x.p):'–'}</td><td class="${cl(x.g)}">${fp(x.g)}</td><td>${tot?(100*x.t/tot).toFixed(2):'0.00'}%</td></tr>`).join(''));
  $('wn').textContent=(W.s=='vol'?'':'min prior volume '+Math.round(v(mn)).toLocaleString('en-US')+' '+U+' · ')+L.length+(L.length==1?' district':' districts')+' · click a district to select it';
  document.querySelectorAll('#wl tr[data-k]').forEach(t=>t.onclick=()=>{W.d=W.d==t.dataset.k?'all':t.dataset.k;wdopts();wr()});
  const qd={};base.forEach(([i,k,z,q])=>{(qd[k]=qd[k]||Array(n).fill(0))[i]+=q});
@@ -325,7 +325,7 @@ function wr(){
  const yr=Object.keys(qd).map(k=>({k,n:D.sn[k],a:qd[k]})).sort((p,q)=>q.a.reduce((s,x)=>s+x,0)-p.a.reduce((s,x)=>s+x,0));
  $('wy').innerHTML='<tr><th>#</th><th>District</th>'+YRS.map(y=>`<th>${y}</th>`).join('')+yg.map(y=>`<th>YoY ${y}</th>`).join('')+'</tr>'+yr.map((x,j)=>{
   const g=y=>{const m=ms(y);let c=0,p=0;m.forEach(i=>{c+=x.a[i];p+=x.a[YM.findIndex(z=>z[0]==y-1&&z[1]==YM[i][1])]});return pct(c,p)};
-  return `<tr class="${W.d==x.k?'sel':''}"><td>${j+1}</td><td>${esc(x.n)}</td>`+YRS.map(y=>`<td>${Fi(yi(y).reduce((s,i)=>s+x.a[i],0))}</td>`).join('')+yg.map(y=>{const q=g(y);return `<td class="${cl(q)}">${q==null?'–':(q>=0?'+':'')+q.toFixed(1)+'%'}</td>`}).join('')+'</tr>'}).join('');
+  return `<tr class="${W.d==x.k?'sel':''}"><td>${j+1}</td><td>${esc(x.n)}</td>`+YRS.map(y=>`<td>${Fi(yi(y).reduce((s,i)=>s+x.a[i],0))}</td>`).join('')+yg.map(y=>{const q=g(y);return `<td class="${cl(q)}">${q==null?'–':(q>=0?'+':'')+q.toFixed(2)+'%'}</td>`}).join('')+'</tr>'}).join('');
 }
 $('wg').onchange=e=>{W.g=e.target.value;wzopts();wdopts();wr()};$('wz').onchange=e=>{W.z=e.target.value;wdopts();wr()};$('wd').onchange=e=>{W.d=e.target.value;wr()};
 $('wf').onchange=e=>{W.f=+e.target.value;if(W.f>W.t)W.t=W.f;wr()};$('wt').onchange=e=>{W.t=+e.target.value;if(W.t<W.f)W.f=W.t;wr()};document.querySelectorAll('#ws button').forEach(b=>b.onclick=()=>{W.s=b.dataset.s;wr()});$('wq').onchange=e=>{if(e.target.value!='c'){const a=fyi(+e.target.value);W.f=a[0];W.t=a[a.length-1]}wr()};
@@ -343,19 +343,19 @@ const MGS=[[0,435,464,569,570,571],[14,573],[38,543],[69,413],[1,572],[7,542],[1
 MGS.forEach(g=>{MGM[g[0]]=g;g.forEach(i=>MM[i]=g[0]);XS[g[0]]=g.map(i=>D.dn[i]).join(' | ').toLowerCase()});
 const xsn=d=>XS[d]||D.dn[d].toLowerCase();
 const xrk=f=>{const st=new Set(xms(f)),t={};D.dl.forEach(([i,d,z,q])=>{if(st.has(i)&&(X.g=='all'||D.zr[z]==X.g)&&(X.z=='all'||z==X.z)){const k=d in MM?MM[d]:d;t[k]=(t[k]||0)+q}});return Object.entries(t).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).map(x=>[+x[0],x[1]])};
-const xgr=(q,p)=>{const g=(q/p-1)*100;return '<span class="'+(g>=0?'up':'dn')+'">'+(g>=0?'▲ ':'▼ ')+Math.abs(g).toFixed(1)+'%</span>'};
+const xgr=(q,p)=>{const g=(q/p-1)*100;return '<span class="'+(g>=0?'up':'dn')+'">'+(g>=0?'▲ ':'▼ ')+Math.abs(g).toFixed(2)+'%</span>'};
 function xr(){
  const U=S.u==1?'bags':'MT';$('xg').value=X.g;$('xz').value=X.z;
  $('xf').value=X.fy;$('xa').value=X.a;$('xb').value=X.b;
  const L=xrk(X.fy),tot=L.reduce((a,x)=>a+x[1],0),pf=FYS.includes(X.fy-1)?X.fy-1:null,pl=pf!=null&&xms(pf).length==xms(X.fy).length?xrk(pf):null,pr={};if(pl)pl.forEach((x,j)=>pr[x[0]]=j+1);const pv={};if(pl)pl.forEach(x=>pv[x[0]]=x[1]);
  const a=xms(X.fy),t10=L.slice(0,50).reduce((s,x)=>s+x[1],0);chip();
- const K=[['Dealers with sales',L.length.toLocaleString('en-US'),frng()],['Total volume',F(tot)+' '+U,fyl(X.fy)],['Rank 1 dealer',L.length?F(L[0][1])+' '+U:'–',L.length?'<b>'+esc(D.dn[L[0][0]])+'</b>':'no data'],['Top 50 share',tot?(100*t10/tot).toFixed(1)+'%':'–','of '+fyl(X.fy)+' volume']];
+ const K=[['Dealers with sales',L.length.toLocaleString('en-US'),frng()],['Total volume',F(tot)+' '+U,fyl(X.fy)],['Rank 1 dealer',L.length?F(L[0][1])+' '+U:'–',L.length?'<b>'+esc(D.dn[L[0][0]])+'</b>':'no data'],['Top 50 share',tot?(100*t10/tot).toFixed(2)+'%':'–','of '+fyl(X.fy)+' volume']];
  $('xk').innerHTML=K.map(k=>`<div class="card k"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`).join('');
  const q=X.q.toLowerCase(),R=L.map((x,j)=>({j,d:x[0],q:x[1]})).filter(r=>xsn(r.d).includes(q));
  $('xt').innerHTML=`<tr><th>Rank</th><th>Dealer</th><th>Volume (${U})</th><th>Share</th><th>Gap to rank above</th><th title="Places moved up (▲) or down (▼) compared with the same months of ${pf!=null?fyl(pf):'the previous fiscal year'}. 'was #' is the earlier rank; NEW = not ranked in that period.">Rank change <span class="mu">vs ${pf!=null?fyl(pf):'prev FY'}</span></th><th>Growth %</th></tr>`+(R.length?R.slice(0,500).map(r=>{
   const up=r.j?L[r.j-1]:null,gap=up?up[1]-r.q:null,ch=pl?(pr[r.d]==null?null:pr[r.d]-(r.j+1)):undefined;
   const was=pr[r.d]?' <span class="mu">was #'+pr[r.d]+'</span>':'',rc=ch===undefined?'–':ch===null?'<span class="mu">NEW</span>':ch>0?'<span class="up">▲ '+ch+'</span>'+was:ch<0?'<span class="dn">▼ '+(-ch)+'</span>'+was:'<span class="mu">no change</span>'+was;
-  return `<tr><td>${r.j+1}</td><td title="${MGM[r.d]?'Merged: '+MGM[r.d].map(i=>esc(D.dn[i])).join(' + '):esc(D.dn[r.d])}${up?' · above: '+esc(D.dn[up[0]]):''}">${esc(D.dn[r.d])}${MGM[r.d]?` <span class="mu">· ${MGM[r.d].length} merged</span>`:''}</td><td>${Fi(r.q)}</td><td>${tot?(100*r.q/tot).toFixed(2):0}%</td><td>${up?`<span class="dn">−${Fi(gap)}</span> <span class="mu">(${(100*gap/up[1]).toFixed(1)}%)</span>`:'<span class="mu">Top rank</span>'}</td><td>${rc}</td><td>${!pl?'–':!pv[r.d]?'<span class="mu">NEW</span>':xgr(r.q,pv[r.d])}</td></tr>`}).join(''):'<tr><td colspan="7">No dealers match this selection</td></tr>');
+  return `<tr><td>${r.j+1}</td><td title="${MGM[r.d]?'Merged: '+MGM[r.d].map(i=>esc(D.dn[i])).join(' + '):esc(D.dn[r.d])}${up?' · above: '+esc(D.dn[up[0]]):''}">${esc(D.dn[r.d])}${MGM[r.d]?` <span class="mu">· ${MGM[r.d].length} merged</span>`:''}</td><td>${Fi(r.q)}</td><td>${tot?(100*r.q/tot).toFixed(2):'0.00'}%</td><td>${up?`<span class="dn">−${Fi(gap)}</span> <span class="mu">(${(100*gap/up[1]).toFixed(2)}%)</span>`:'<span class="mu">Top rank</span>'}</td><td>${rc}</td><td>${!pl?'–':!pv[r.d]?'<span class="mu">NEW</span>':xgr(r.q,pv[r.d])}</td></tr>`}).join(''):'<tr><td colspan="7">No dealers match this selection</td></tr>');
  $('xn').textContent='· '+R.length.toLocaleString('en-US')+' of '+L.length.toLocaleString('en-US')+' dealers'+(a.length<12?' · '+a.length+' of 12 months selected':'')+' · ranks and gaps use the full ranking';
  const T=L.slice(0,10);
  mk('x1',{type:'bar',data:{labels:T.map(x=>{const n=D.dn[x[0]];return n.length>24?n.slice(0,23)+'…':n}),datasets:[{data:T.map(x=>v(x[1])),backgroundColor:cs('--ac'),borderRadius:3}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>Math.round(c.raw).toLocaleString('en-US')+' '+U}}},scales:{x:{ticks:{callback:x=>x>=1e6?x/1e6+'M':x>=1e3?x/1e3+'K':x}}}}});

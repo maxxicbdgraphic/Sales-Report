@@ -93,7 +93,7 @@ td,th{white-space:nowrap}.seg{max-width:100%;overflow-x:auto}.seg button{white-s
 <div id="ov"><div class="bar"><label>Year<select id="y"></select></label><label>Month From<select id="mf"></select></label><label>Month To<select id="mt"></select></label><label>Region<select id="r"></select></label></div>
 <div class="kpis" id="kp"></div>
 <div class="r2"><div class="card"><h2>Volume Trend <span class="mu">· area = volume · line = delivery lines</span></h2><div class="cv" style="height:250px"><canvas id="c1"></canvas></div></div>
-<div class="card"><h2>Volume by Region</h2><div class="dn2"><div class="cvd"><canvas id="c3"></canvas></div><ul class="lg" id="lg"></ul></div></div>
+<div class="card"><h2 id="c3t">Volume by Region</h2><div class="dn2"><div class="cvd"><canvas id="c3"></canvas></div><ul class="lg" id="lg"></ul></div></div>
 <div class="card"><h2>Quick Insights</h2><ul class="qi" id="qi"></ul></div></div>
 <div class="r3"><div class="card"><h2>Top 5 Zones</h2><table class="t5" id="t5z"></table></div><div class="card"><h2>Top 5 Dealers</h2><table class="t5" id="t5d"></table></div>
 <div class="card"><h2>Monthly Volume by Year</h2><div class="cv" style="height:230px"><canvas id="c2"></canvas></div></div></div>
@@ -117,8 +117,10 @@ td,th{white-space:nowrap}.seg{max-width:100%;overflow-x:auto}.seg button{white-s
 <div class="kpis" id="gk"></div><div class="grid">
 <div class="card s6"><h2>Monthly YoY growth % (vs same month last year)</h2><div class="cv"><canvas id="g1"></canvas></div></div>
 <div class="card s6"><h2>Rolling 12-month volume</h2><div class="cv"><canvas id="g2"></canvas></div></div>
+<div class="card s6"><h2>Calendar Year Volume (Jan–Dec)</h2><div class="tw"><table id="gvc"></table></div></div>
+<div class="card s6"><h2>Financial Year Volume (Jul–Jun)</h2><div class="tw"><table id="gvf"></table></div></div>
 <div class="card s6"><h2>YoY growth matrix (%)</h2><div class="tw"><table id="gm"></table></div></div>
-<div class="card s6"><h2>Growth by region (window vs same window last year)</h2><div class="cv" style="height:330px"><canvas id="g3"></canvas></div></div>
+<div class="card s6"><h2>Financial Year Growth (Jul–Jun) %</h2><div class="tw"><table id="gfm"></table></div></div>
 <div class="card s12"><h2>Zones &amp; dealers <select id="gs"><option value="up">Biggest gainers</option><option value="dn">Biggest decliners</option></select> <span class="mu" id="gn"></span></h2><div class="two"><div class="sc"><table id="gzt"></table></div><div class="sc"><table id="gdt"></table></div></div></div></div></div>
 <div id="dv" style="display:none"><div class="bar"><label>Region<select id="wg"></select></label><label>Zone<select id="wz"></select></label><label>District<select id="wd" style="min-width:200px"></select></label><label>Fiscal Year<select id="wq"></select></label><label>From<select id="wf"></select></label><label>To<select id="wt"></select></label>
 <label>Calendar year<div class="seg" id="wp"></div></label></div>
@@ -169,7 +171,8 @@ const dsT={};D.ds.forEach(([i,k,z,q])=>{if(Ss.has(i)&&okR(D.zr[z]))dsT[k]=(dsT[k
 const KP=[['b1','📦','Total Volume',F(tot)+' '+U,gv],['b3','🏪','Active Dealers',da.size.toLocaleString('en-US'),gd],['b2','🥇','Top District Sales Qty',dTop?F(dTop[1])+' '+U:'–',null,dd(dTop)],['b4','🔻','Lowest District Sales Qty',dLow?F(dLow[1])+' '+U:'–',null,dd(dLow)]];
 $('kp').innerHTML=KP.map(k=>`<div class="card k kc ${k[0]}"><div class="ic">${k[1]}</div><div><div class="l">${k[2]}</div><div class="v">${k[3]}</div><div class="d">${k[5]||fg(k[4])+(k[4]==null?'':vs)}</div></div></div>`).join('');
 mk('c1',{type:'line',data:{labels:Sx.map(i=>ML[i]),datasets:[{label:'Volume ('+U+')',data:Sx.map(i=>v(vol[i])),borderColor:'#2f8cff',backgroundColor:'rgba(47,140,255,.28)',fill:true,tension:.3,pointRadius:2,borderWidth:2,yAxisID:'y'},{label:'Delivery lines',data:Sx.map(i=>ln[i]),borderColor:'#22d3a0',tension:.3,pointRadius:2,borderWidth:2,yAxisID:'y2'}]},options:{interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top',align:'end'}},scales:{y:{ticks:{callback:x=>x>=1e6?x/1e6+'M':x>=1e3?x/1e3+'K':x}},y2:{position:'right',grid:{display:false},ticks:{callback:x=>x>=1e3?x/1e3+'K':x}}}}});
-const rt=D.reg.map((nm,r)=>[nm,sm(rv[r],Sx)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),dn6=rt;
+const rt=D.reg.map((nm,r)=>[nm,sm(rv[r],Sx)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),dn6=S.r=='all'?rt:Object.entries(zt).map(([z,q])=>[D.zn[z],q]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+$('c3t').textContent=S.r=='all'?'Volume by Region':'Volume by Zone – '+D.reg[S.r];
 mk('c3',{type:'doughnut',data:{labels:dn6.map(x=>x[0]),datasets:[{data:dn6.map(x=>v(x[1])),backgroundColor:PAL,borderColor:'#0b1430',borderWidth:2}]},options:{cutout:'66%',plugins:{legend:{display:false}}},plugins:[{id:'ct',afterDraw(ch){const a=ch.chartArea,c=ch.ctx;c.save();c.textAlign='center';c.fillStyle='#e8eefc';c.font='bold 15px Arial';c.fillText(F(tot),(a.left+a.right)/2,(a.top+a.bottom)/2+2);c.fillStyle='#8a98b8';c.font='11px Arial';c.fillText('Total Volume',(a.left+a.right)/2,(a.top+a.bottom)/2+18);c.restore()}}]});
 $('lg').innerHTML=dn6.map((x,j)=>`<li><i style="background:${PAL[j]}"></i>${x[0]}<b>${(100*x[1]/tot).toFixed(2)}%</b></li>`).join('');
 const t5=(id,o,names)=>{const L=Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,5),mx=L.length?L[0][1]:1;$(id).innerHTML='<tr><th>#</th><th>Name</th><th>'+U+'</th><th>Share</th></tr>'+L.map((x,j)=>`<tr><td>${j+1}</td><td title="${esc(names[x[0]])}">${esc(names[x[0]])}</td><td>${Fi(x[1])}</td><td><span class="sh" style="width:${Math.round(34*x[1]/mx)}px"></span>${(100*x[1]/tot).toFixed(2)}%</td></tr>`).join('');return L[0]};
@@ -259,12 +262,27 @@ function gr(){
  mk('g1',{type:'bar',data:{labels:ix.map(i=>ML[i]),datasets:[{data:yy,backgroundColor:yy.map(x=>x==null||x>=0?cs('--g'):cs('--r'))}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw==null?'n/a':c.raw.toFixed(2)+'%'}}},scales:{y:{ticks:{callback:x=>Number(x).toFixed(2)+'%'}}}}});
  const rx=[];for(let i=Math.max(G.f,11);i<=e;i++)rx.push(i);
  mk('g2',{type:'line',data:{labels:rx.map(i=>ML[i]),datasets:[{data:rx.map(i=>v(mo.slice(i-11,i+1).reduce((a,b)=>a+b,0))),borderColor:cs('--ac'),pointRadius:0,tension:.25,borderWidth:2}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>Math.round(c.raw).toLocaleString('en-US')+' '+U}}},scales:{y:{ticks:{callback:x=>x>=1e6?x/1e6+'M':x>=1e3?x/1e3+'K':x}}}}});
- const ys=YRS.filter(y=>y>=2019),full=G.f==0&&G.t==n-1;let h='<tr><th>Month</th>'+ys.map(y=>`<th>${y}</th>`).join('')+'</tr>';
- MN.forEach((nm,m)=>{h+=`<tr><td>${nm}</td>`+ys.map(y=>{const i=YM.findIndex(z=>z[0]==y&&z[1]==m+1);if(i<12||!mo[i-12]||!mo[i])return'<td>–</td>';const p=pct(mo[i],mo[i-12]),al=(Math.min(Math.abs(p)/40,1)*.5).toFixed(2);return`<td style="background:${p>=0?'rgba(18,161,80,':'rgba(217,48,37,'}${al});${!full&&pset.has(i)?'outline:2px solid var(--ac);outline-offset:-2px':''}">${p>=0?'+':''}${p.toFixed(2)}%</td>`}).join('')+'</tr>'});
- $('gm').innerHTML=h;
- const R=D.reg.length,rc=Array(R).fill(0),rp=Array(R).fill(0);D.dl.forEach(([i,d,z,q])=>{const r=D.zr[z];if(cm.has(i))rc[r]+=q;if(pm.has(i))rp[r]+=q});
- const rg=D.reg.map((nm,r)=>[nm,rp[r]>0?pct(rc[r],rp[r]):null]).filter(x=>x[1]!=null).sort((p,q)=>q[1]-p[1]);
- mk('g3',{type:'bar',data:{labels:rg.map(x=>x[0]),datasets:[{data:rg.map(x=>x[1]),backgroundColor:rg.map(x=>x[1]>=0?cs('--g'):cs('--r'))}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw.toFixed(2)+'%'}}},scales:{x:{ticks:{callback:x=>Number(x).toFixed(2)+'%'}}}}});
+ const full=G.f==0&&G.t==n-1;
+ const td=(p,on,extra='')=>p==null?'<td>–</td>':`<td style="background:${p>=0?'rgba(18,161,80,':'rgba(217,48,37,'}${(Math.min(Math.abs(p)/40,1)*.5).toFixed(2)});${on?'outline:2px solid var(--ac);outline-offset:-2px':''}">${p>=0?'+':''}${p.toFixed(2)}%${extra}</td>`;
+ // cols: [label, month indexes by row]. Total compares only months that have data in both years.
+ const matrix=(id,names,cols)=>{let part=false;
+  let h='<tr><th>Month</th>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'</tr>';
+  const ok=i=>i>=12&&mo[i-12]&&mo[i];
+  names.forEach((nm,m)=>{h+=`<tr><td>${nm}</td>`+cols.map(c=>{const i=c[1][m];return ok(i)?td(pct(mo[i],mo[i-12]),!full&&pset.has(i)):'<td>–</td>'}).join('')+'</tr>'});
+  h+='<tr class="tot"><td>Total</td>'+cols.map(c=>{const L=c[1].filter(ok);if(L.length<12)part=part||L.length>0;return td(L.length?pct(sum(L),sum(L.map(i=>i-12))):null,false,L.length&&L.length<12?'*':'')}).join('')+'</tr>';
+  $(id).innerHTML=h+(part?`<tr><td colspan="${cols.length+1}" class="mu">* Part year: same months compared in both years</td></tr>`:'')};
+ const at=(y,m)=>YM.findIndex(z=>z[0]==y&&z[1]==m);
+ const volume=(id,names,cols)=>{let part=false;
+  let h='<tr><th>Month</th>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'</tr>';
+  names.forEach((nm,m)=>{h+=`<tr><td>${nm}</td>`+cols.map(c=>{const i=c[1][m];return i<0?'<td>–</td>':`<td style="${!full&&pset.has(i)?'outline:2px solid var(--ac);outline-offset:-2px':''}">${F(mo[i])}</td>`}).join('')+'</tr>'});
+  h+='<tr class="tot"><td>Total</td>'+cols.map(c=>{const L=c[1].filter(i=>i>=0);if(L.length<12)part=true;return `<td>${F(sum(L))}${L.length<12?'*':''}</td>`}).join('')+'</tr>';
+  $(id).innerHTML=h+(part?`<tr><td colspan="${cols.length+1}" class="mu">* Part year. Volume in ${U}</td></tr>`:`<tr><td colspan="${cols.length+1}" class="mu">Volume in ${U}</td></tr>`)};
+ const at0=(y,m)=>YM.findIndex(z=>z[0]==y&&z[1]==m),f7=[7,8,9,10,11,12,1,2,3,4,5,6];
+ volume('gvc',MN,YRS.map(y=>[y,MN.map((_,m)=>at0(y,m+1))]));
+ volume('gvf',f7.map(m=>MN[m-1]),[...new Set(YM.map(([y,m])=>m>=7?y:y-1))].map(y=>['FY'+y+'-'+String(y+1).slice(2),f7.map(m=>at0(m>=7?y:y+1,m))]));
+ matrix('gm',MN,YRS.filter(y=>y>=2019).map(y=>[y,MN.map((_,m)=>at(y,m+1))]));
+ const fm=[7,8,9,10,11,12,1,2,3,4,5,6],fy0=[...new Set(YM.map(([y,m])=>m>=7?y:y-1))].filter(y=>y>=2019);
+ matrix('gfm',fm.map(m=>MN[m-1]),fy0.map(y=>['FY'+y+'-'+String(y+1).slice(2),fm.map(m=>at(m>=7?y:y+1,m))]));
  const nm2=Math.max(Pv.length,1),sel=G.d!='all';
  const ag=(ki,names,min,zt)=>{const c={},p={};rows.forEach(r=>{const k=r[ki],i=r[0];if(cm.has(i))c[k]=(c[k]||0)+r[3];if(pm.has(i))p[k]=(p[k]||0)+r[3]});
   return Object.keys(p).filter(k=>p[k]>=min).map(k=>({n:names[k],c:c[k]||0,p:p[k],g:pct(c[k]||0,p[k]),r:zt?D.reg[D.zr[k]]:''})).sort((x,y)=>G.s=='up'?y.g-x.g:x.g-y.g).slice(0,15)};

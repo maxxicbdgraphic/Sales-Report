@@ -117,8 +117,8 @@ td,th{white-space:nowrap}.seg{max-width:100%;overflow-x:auto}.seg button{white-s
 <div class="kpis" id="gk"></div><div class="grid">
 <div class="card s6"><h2>Monthly YoY growth % (vs same month last year)</h2><div class="cv"><canvas id="g1"></canvas></div></div>
 <div class="card s6"><h2>Rolling 12-month volume</h2><div class="cv"><canvas id="g2"></canvas></div></div>
-<div class="card s6"><h2>Calendar Year Volume (Jan–Dec)</h2><div class="tw"><table id="gvc"></table></div></div>
-<div class="card s6"><h2>Financial Year Volume (Jul–Jun)</h2><div class="tw"><table id="gvf"></table></div></div>
+<div class="card s12"><h2>Calendar Year Volume (Jan–Dec)</h2><div class="tw"><table id="gvc"></table></div></div>
+<div class="card s12"><h2>Financial Year Volume (Jul–Jun)</h2><div class="tw"><table id="gvf"></table></div></div>
 <div class="card s6"><h2>YoY growth matrix (%)</h2><div class="tw"><table id="gm"></table></div></div>
 <div class="card s6"><h2>Financial Year Growth (Jul–Jun) %</h2><div class="tw"><table id="gfm"></table></div></div>
 <div class="card s12"><h2>Zones &amp; dealers <select id="gs"><option value="up">Biggest gainers</option><option value="dn">Biggest decliners</option></select> <span class="mu" id="gn"></span></h2><div class="two"><div class="sc"><table id="gzt"></table></div><div class="sc"><table id="gdt"></table></div></div></div></div></div>
@@ -146,7 +146,7 @@ opt('y',[['all','All years'],...YRS.map(y=>[y,y])]);opt('mf',MN.map((n,i)=>[i+1,
 ['y','r'].forEach(k=>$(k).onchange=e=>{S[k]=e.target.value;go()});$('mf').onchange=e=>{S.mf=+e.target.value;if(S.mf>S.mt)S.mt=S.mf;go()};$('mt').onchange=e=>{S.mt=+e.target.value;if(S.mt<S.mf)S.mf=S.mt;go()};
 $('q').oninput=go;$('ub').onclick=()=>{S.u=1;go()};$('um').onclick=()=>{S.u=.05;go()};
 const v=x=>x*S.u,cs=x=>getComputedStyle(document.documentElement).getPropertyValue(x).trim();
-const F=x=>{x=v(x);return x>=1e6?(x/1e6).toFixed(2)+'M':x>=1e4?(x/1e3).toFixed(0)+'K':x>=1e3?(x/1e3).toFixed(1)+'K':Math.round(x).toString()};
+const F=x=>Math.round(v(x)).toLocaleString('en-US');
 const Fi=x=>Math.round(v(x)).toLocaleString('en-US');
 const okY=i=>S.y=='all'||YM[i][0]==S.y,okM=i=>YM[i][1]>=S.mf&&YM[i][1]<=S.mt,okR=r=>S.r=='all'||r==S.r;
 function mk(id,cfg){if(typeof Chart==='undefined')return;if(CH[id])CH[id].destroy();Chart.defaults.font.size=innerWidth<600?10:12;Chart.defaults.color=cs('--mu');Chart.defaults.borderColor=cs('--bd');cfg.options=Object.assign({responsive:true,maintainAspectRatio:false},cfg.options);CH[id]=new Chart($(id),cfg)}
@@ -170,7 +170,7 @@ const fg=x=>x==null?'<span class="mu">no prior-year data</span>':`<span class="$
 const dsT={};D.ds.forEach(([i,k,z,q])=>{if(Ss.has(i)&&okR(D.zr[z]))dsT[k]=(dsT[k]||0)+q});const dE=Object.entries(dsT).filter(x=>x[1]>0).sort((p,q)=>q[1]-p[1]),dTop=dE[0],dLow=dE[dE.length-1],dd=x=>x?`<b>${esc(D.sn[x[0]])}</b> · ${(100*x[1]/tot).toFixed(2)}% of volume`:'no data';
 const KP=[['b1','📦','Total Volume',F(tot)+' '+U,gv],['b3','🏪','Active Dealers',da.size.toLocaleString('en-US'),gd],['b2','🥇','Top District Sales Qty',dTop?F(dTop[1])+' '+U:'–',null,dd(dTop)],['b4','🔻','Lowest District Sales Qty',dLow?F(dLow[1])+' '+U:'–',null,dd(dLow)]];
 $('kp').innerHTML=KP.map(k=>`<div class="card k kc ${k[0]}"><div class="ic">${k[1]}</div><div><div class="l">${k[2]}</div><div class="v">${k[3]}</div><div class="d">${k[5]||fg(k[4])+(k[4]==null?'':vs)}</div></div></div>`).join('');
-mk('c1',{type:'line',data:{labels:Sx.map(i=>ML[i]),datasets:[{label:'Volume ('+U+')',data:Sx.map(i=>v(vol[i])),borderColor:'#2f8cff',backgroundColor:'rgba(47,140,255,.28)',fill:true,tension:.3,pointRadius:2,borderWidth:2,yAxisID:'y'},{label:'Delivery lines',data:Sx.map(i=>ln[i]),borderColor:'#22d3a0',tension:.3,pointRadius:2,borderWidth:2,yAxisID:'y2'}]},options:{interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top',align:'end'}},scales:{y:{ticks:{callback:x=>x>=1e6?x/1e6+'M':x>=1e3?x/1e3+'K':x}},y2:{position:'right',grid:{display:false},ticks:{callback:x=>x>=1e3?x/1e3+'K':x}}}}});
+mk('c1',{type:'line',data:{labels:Sx.map(i=>ML[i]),datasets:[{label:'Volume ('+U+')',data:Sx.map(i=>v(vol[i])),borderColor:'#2f8cff',backgroundColor:'rgba(47,140,255,.28)',fill:true,tension:.3,pointRadius:2,borderWidth:2,yAxisID:'y'},{label:'Delivery lines',data:Sx.map(i=>ln[i]),borderColor:'#22d3a0',tension:.3,pointRadius:2,borderWidth:2,yAxisID:'y2'}]},options:{interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top',align:'end'}},scales:{y:{ticks:{callback:x=>Number(x).toLocaleString('en-US')}},y2:{position:'right',grid:{display:false},ticks:{callback:x=>x>=1e3?x/1e3+'K':x}}}}});
 const rt=D.reg.map((nm,r)=>[nm,sm(rv[r],Sx)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),dn6=S.r=='all'?rt:Object.entries(zt).map(([z,q])=>[D.zn[z],q]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
 $('c3t').textContent=S.r=='all'?'Volume by Region':'Volume by Zone – '+D.reg[S.r];
 mk('c3',{type:'doughnut',data:{labels:dn6.map(x=>x[0]),datasets:[{data:dn6.map(x=>v(x[1])),backgroundColor:PAL,borderColor:'#0b1430',borderWidth:2}]},options:{cutout:'66%',plugins:{legend:{display:false}}},plugins:[{id:'ct',afterDraw(ch){const a=ch.chartArea,c=ch.ctx;c.save();c.textAlign='center';c.fillStyle='#e8eefc';c.font='bold 15px Arial';c.fillText(F(tot),(a.left+a.right)/2,(a.top+a.bottom)/2+2);c.fillStyle='#8a98b8';c.font='11px Arial';c.fillText('Total Volume',(a.left+a.right)/2,(a.top+a.bottom)/2+18);c.restore()}}]});
@@ -179,7 +179,7 @@ const t5=(id,o,names)=>{const L=Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0
 const tz1=t5('t5z',zt,D.zn),td1=t5('t5d',dt,D.dn);
 const mat={};YRS.forEach(y=>mat[y]=Array(12).fill(null));
 D.cube.forEach(([i,r,q])=>{if(!okR(r))return;const[y,m]=YM[i];mat[y][m-1]=(mat[y][m-1]||0)+q});
-mk('c2',{type:'bar',data:{labels:MN,datasets:YRS.filter(y=>S.y=='all'||y==S.y).map(y=>({label:y,data:mat[y].map(x=>x==null?null:v(x)),backgroundColor:ycol(y),borderRadius:2}))},options:{plugins:{legend:{position:'top',align:'end',labels:{boxWidth:10}}},scales:{y:{ticks:{callback:x=>x>=1e6?x/1e6+'M':x>=1e3?x/1e3+'K':x}}}}});
+mk('c2',{type:'bar',data:{labels:MN,datasets:YRS.filter(y=>S.y=='all'||y==S.y).map(y=>({label:y,data:mat[y].map(x=>x==null?null:v(x)),backgroundColor:ycol(y),borderRadius:2}))},options:{plugins:{legend:{position:'top',align:'end',labels:{boxWidth:10}}},scales:{y:{ticks:{callback:x=>Number(x).toLocaleString('en-US')}}}}});
 const bi=Sx.reduce((b,i)=>vol[i]>vol[b]?i:b,Sx[0]);let pc=0;D.pc.forEach(([i,r,q])=>{if(Ss.has(i)&&okR(r))pc+=q});
 const QI=[['📈',gv==null?`Total volume ${F(tot)} ${U} in the selected period`:`Volume ${gv>=0?'up':'down'} <b>${Math.abs(gv).toFixed(2)}%</b> vs same period last year`],['🏆',`<b>${rt[0][0]}</b> is the top region with ${(100*rt[0][1]/tot).toFixed(2)}% of volume`],['📍',`Top zone <b>${D.zn[tz1[0]]}</b> (${(100*tz1[1]/tot).toFixed(2)}%); top dealer <b>${esc(D.dn[td1[0]])}</b>`],['🗓️',`<b>${ML[bi]}</b> had the highest volume (${F(vol[bi])} ${U})`],['🧱',`PCC is <b>${(100*(1-pc/tot)).toFixed(2)}%</b> of volume, PC ${(100*pc/tot).toFixed(2)}%`],['🏪',Pq.length?`<b>${nw}</b> new dealers vs last year, ${[...dpv].filter(d=>!dc.has(d)).length} lost`:`${da.size} dealers active in the period`]];
 $('qi').innerHTML=QI.map(x=>`<li><span class="qc">${x[0]}</span><span>${x[1]}</span></li>`).join('');
@@ -222,7 +222,7 @@ function ex(){
  const zn=E.z=='all'?(E.g=='all'?'All zones':'All zones in '+D.reg[E.g]):D.zn[E.z],dn=E.d=='all'?'All dealers':D.dn[E.d];
  $('eh').textContent=zn+' · '+dn+' · '+ML[E.f]+' – '+ML[E.t];
  chip();const lb=ML.slice(E.f,E.t+1);
- mk('ec',{type:'bar',data:{labels:lb,datasets:[{data:mo.slice(E.f,E.t+1).map(v),backgroundColor:cs('--ac'),borderRadius:3}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>Math.round(c.raw).toLocaleString('en-US')+' '+U}}},scales:{y:{ticks:{callback:x=>x>=1e6?x/1e6+'M':x>=1e3?x/1e3+'K':x}}}}});
+ mk('ec',{type:'bar',data:{labels:lb,datasets:[{data:mo.slice(E.f,E.t+1).map(v),backgroundColor:cs('--ac'),borderRadius:3}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>Math.round(c.raw).toLocaleString('en-US')+' '+U}}},scales:{y:{ticks:{callback:x=>Number(x).toLocaleString('en-US')}}}}});
  let h='<tr><th>Month</th><th>'+U+'</th><th>MoM</th><th>Share</th></tr>';
  for(let i=E.f;i<=E.t;i++){const p=i>E.f?mo[i-1]:0,g=p?(mo[i]/p-1)*100:null;h+=`<tr><td>${ML[i]}</td><td>${Fi(mo[i])}</td><td class="${g==null?'':g>=0?'up':'dn'}">${g==null?'–':(g>=0?'▲ ':'▼ ')+Math.abs(g).toFixed(2)+'%'}</td><td>${tot?(100*mo[i]/tot).toFixed(2):'0.00'}%</td></tr>`}
  $('em').innerHTML=h+`<tr class="tot"><td>Total</td><td>${Fi(tot)}</td><td></td><td></td></tr>`;
@@ -261,7 +261,7 @@ function gr(){
  const ix=P.filter(i=>i>=12),yy=ix.map(i=>mo[i-12]?pct(mo[i],mo[i-12]):null);
  mk('g1',{type:'bar',data:{labels:ix.map(i=>ML[i]),datasets:[{data:yy,backgroundColor:yy.map(x=>x==null||x>=0?cs('--g'):cs('--r'))}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw==null?'n/a':c.raw.toFixed(2)+'%'}}},scales:{y:{ticks:{callback:x=>Number(x).toFixed(2)+'%'}}}}});
  const rx=[];for(let i=Math.max(G.f,11);i<=e;i++)rx.push(i);
- mk('g2',{type:'line',data:{labels:rx.map(i=>ML[i]),datasets:[{data:rx.map(i=>v(mo.slice(i-11,i+1).reduce((a,b)=>a+b,0))),borderColor:cs('--ac'),pointRadius:0,tension:.25,borderWidth:2}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>Math.round(c.raw).toLocaleString('en-US')+' '+U}}},scales:{y:{ticks:{callback:x=>x>=1e6?x/1e6+'M':x>=1e3?x/1e3+'K':x}}}}});
+ mk('g2',{type:'line',data:{labels:rx.map(i=>ML[i]),datasets:[{data:rx.map(i=>v(mo.slice(i-11,i+1).reduce((a,b)=>a+b,0))),borderColor:cs('--ac'),pointRadius:0,tension:.25,borderWidth:2}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>Math.round(c.raw).toLocaleString('en-US')+' '+U}}},scales:{y:{ticks:{callback:x=>Number(x).toLocaleString('en-US')}}}}});
  const full=G.f==0&&G.t==n-1;
  const td=(p,on,extra='')=>p==null?'<td>–</td>':`<td style="background:${p>=0?'rgba(18,161,80,':'rgba(217,48,37,'}${(Math.min(Math.abs(p)/40,1)*.5).toFixed(2)});${on?'outline:2px solid var(--ac);outline-offset:-2px':''}">${p>=0?'+':''}${p.toFixed(2)}%${extra}</td>`;
  // cols: [label, month indexes by row]. Total compares only months that have data in both years.
@@ -316,7 +316,7 @@ function wr(){
  chip();
  const K=[['Volume',F(vc)+' '+U,pl],['Same period last year',prv==null?'–':F(prv)+' '+U,Pv.length?ML[Pv[0]-12]+(Pv.length>1?' – '+ML[Pv[Pv.length-1]-12]:''):'no prior-year data'],['Growth vs last year',fp(g1),(Pv.length?'YoY':'needs prior-year data')+part,g1],['Latest month YoY',fp(g2),ML[e],g2],['Latest month MoM',fp(g3),'vs '+(e>0?ML[e-1]:'–'),g3],['Active districts',act,W.d=='all'?'with deliveries in period':D.sn[W.d]]];
  $('wk').innerHTML=K.map(k=>`<div class="card k"><div class="l">${k[0]}</div><div class="v ${cl(k[3])}">${k[1]}</div><div class="d">${k[2]}</div></div>`).join('');
- const ax={y:{ticks:{callback:x=>x>=1e6?x/1e6+'M':x>=1e3?x/1e3+'K':x}}};
+ const ax={y:{ticks:{callback:x=>Number(x).toLocaleString('en-US')}}};
  mk('w1',{type:'bar',data:{labels:P.map(i=>ML[i]),datasets:[{label:'Volume ('+U+')',data:P.map(i=>v(mo[i])),backgroundColor:cs('--ac'),borderRadius:3},{type:'line',label:'Same month last year',data:P.map(i=>i>=12?v(mo[i-12]):null),borderColor:cs('--c26'),pointRadius:2,borderWidth:2,tension:.25}]},options:{interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top',align:'end',labels:{boxWidth:10}}},scales:ax}});
  const ix=P.filter(i=>i>=12),yy=ix.map(i=>mo[i-12]?pct(mo[i],mo[i-12]):null);
  mk('w2',{type:'bar',data:{labels:ix.map(i=>ML[i]),datasets:[{data:yy,backgroundColor:yy.map(x=>x==null||x>=0?cs('--g'):cs('--r'))}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw==null?'n/a':c.raw.toFixed(2)+'%'}}},scales:{y:{ticks:{callback:x=>Number(x).toFixed(2)+'%'}}}}});
@@ -376,7 +376,7 @@ function xr(){
   return `<tr><td>${r.j+1}</td><td title="${MGM[r.d]?'Merged: '+MGM[r.d].map(i=>esc(D.dn[i])).join(' + '):esc(D.dn[r.d])}${up?' · above: '+esc(D.dn[up[0]]):''}">${esc(D.dn[r.d])}${MGM[r.d]?` <span class="mu">· ${MGM[r.d].length} merged</span>`:''}</td><td>${Fi(r.q)}</td><td>${tot?(100*r.q/tot).toFixed(2):'0.00'}%</td><td>${up?`<span class="dn">−${Fi(gap)}</span> <span class="mu">(${(100*gap/up[1]).toFixed(2)}%)</span>`:'<span class="mu">Top rank</span>'}</td><td>${rc}</td><td>${!pl?'–':!pv[r.d]?'<span class="mu">NEW</span>':xgr(r.q,pv[r.d])}</td></tr>`}).join(''):'<tr><td colspan="7">No dealers match this selection</td></tr>');
  $('xn').textContent='· '+R.length.toLocaleString('en-US')+' of '+L.length.toLocaleString('en-US')+' dealers'+(a.length<12?' · '+a.length+' of 12 months selected':'')+' · ranks and gaps use the full ranking';
  const T=L.slice(0,10);
- mk('x1',{type:'bar',data:{labels:T.map(x=>{const n=D.dn[x[0]];return n.length>24?n.slice(0,23)+'…':n}),datasets:[{data:T.map(x=>v(x[1])),backgroundColor:cs('--ac'),borderRadius:3}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>Math.round(c.raw).toLocaleString('en-US')+' '+U}}},scales:{x:{ticks:{callback:x=>x>=1e6?x/1e6+'M':x>=1e3?x/1e3+'K':x}}}}});
+ mk('x1',{type:'bar',data:{labels:T.map(x=>{const n=D.dn[x[0]];return n.length>24?n.slice(0,23)+'…':n}),datasets:[{data:T.map(x=>v(x[1])),backgroundColor:cs('--ac'),borderRadius:3}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>Math.round(c.raw).toLocaleString('en-US')+' '+U}}},scales:{x:{ticks:{callback:x=>Number(x).toLocaleString('en-US')}}}}});
 }
 $('xg').onchange=e=>{X.g=e.target.value;xzopts();xr()};$('xz').onchange=e=>{X.z=e.target.value;xr()};$('xq').oninput=e=>{X.q=e.target.value;xr()};
 $('xf').onchange=e=>{X.fy=+e.target.value;xmopts();xrst();xr()};$('xa').onchange=e=>{X.a=+e.target.value;if(X.a>X.b)X.b=X.a;xr()};$('xb').onchange=e=>{X.b=+e.target.value;if(X.b<X.a)X.a=X.b;xr()};

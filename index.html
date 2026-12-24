@@ -92,7 +92,7 @@ td,th{white-space:nowrap}.seg{max-width:100%;overflow-x:auto}.seg button{white-s
 @media(max-width:400px){.kpis{grid-template-columns:1fr}.fs{grid-template-columns:1fr}.side button{font-size:11.5px;padding:10px 2px}}
 @media(min-width:1500px){.kpis,.fs{gap:14px}.cv{height:300px}}
 </style></head><body>
-<div class="app"><nav class="side"><div class="logo">▟</div><button id="t1" class="on">▦ Overview</button><button id="t2">⌕ Explorer</button><button id="t3">↗ Growth</button><button id="t4">◍ Districts</button><button id="t5">★ Dealers Ranking</button><button id="t6">◎ Target vs. Sales</button><button id="t7">▤ 03 Month Sales Report</button><div class="slg">Data drives growth</div></nav><main class="main">
+<div class="app"><nav class="side"><div class="logo">▟</div><button id="t1" class="on">▦ Overview</button><button id="t2">⌕ Explorer</button><button id="t3">↗ Growth</button><button id="t4">◍ Districts</button><button id="t5">★ Dealers Ranking</button><button id="t6">◎ Target vs. Sales</button><button id="t7">▤ Sales Report</button><div class="slg">Data drives growth</div></nav><main class="main">
 <div class="top"><div><h1 id="ht">Overview</h1><div class="sub">TRACK · ANALYZE · GROW</div></div><div class="hr"><div class="chip">📅 <span id="dr"></span></div><div class="seg"><button id="ub" class="on">Bags</button><button id="um">Metric tons</button></div></div></div>
 <div id="ov"><div class="bar"><label>Year<select id="y"></select></label><label>Month From<select id="mf"></select></label><label>Month To<select id="mt"></select></label><label>Region<select id="r"></select></label></div>
 <div class="kpis" id="kp"></div>
@@ -141,7 +141,7 @@ td,th{white-space:nowrap}.seg{max-width:100%;overflow-x:auto}.seg button{white-s
 <div class="card s12"><h2>Top 10 dealers</h2><div class="cv"><canvas id="x1"></canvas></div></div></div></div>
 <div id="tv" style="display:none"><div class="bar"><label>Fiscal Year<select id="vy"></select></label><label>Month From<select id="va"></select></label><label>Month To<select id="vb"></select></label><label>Region<select id="vg"></select></label><label>Zone<select id="vz"></select></label><label>Party code<input id="vp" list="vl" placeholder="All parties"><datalist id="vl"></datalist></label></div>
 <div class="kpis" id="vk"></div><div class="grid"><div class="card s12"><h2>Target vs. Sales <span class="mu" id="vn"></span></h2><div class="sc" style="max-height:560px"><table id="vt"></table></div></div></div></div>
-<div id="qv" style="display:none"><div class="kpis" id="qk"></div><div class="grid"><div class="card s12"><h2>Dealer-wise sales <span class="mu" id="qn0"></span></h2><div class="bar"><label>Region<select id="qsg"></select></label><label>Zone<select id="qsz"></select></label><input id="qs" class="qs" placeholder="Search dealer"></div><div class="sc" style="max-height:460px"><table class="qt" id="q0"></table></div></div><div class="card s12"><h2>Region-wise sales <span class="mu" id="qn1"></span></h2><div class="sc" style="max-height:460px"><table class="qt" id="q1"></table></div></div><div class="card s12"><h2>Zone-wise sales <span class="mu" id="qn2"></span></h2><div class="bar"><label>Region<select id="q2g"></select></label><label>Zone<select id="q2z"></select></label></div><div class="sc" style="max-height:460px"><table class="qt" id="q2"></table></div></div><div class="card s12"><h2>District-wise sales <span class="mu" id="qn3"></span></h2><div class="bar"><label>Region<select id="q3g"></select></label><label>Zone<select id="q3z"></select></label></div><div class="sc" style="max-height:460px"><table class="qt" id="q3"></table></div></div></div></div>
+<div id="qv" style="display:none"><div class="bar"><label>Year From<select id="ya"></select></label><label>Year To<select id="yb"></select></label><label>Month From<select id="ma"></select></label><label>Month To<select id="mb"></select></label><label>Show<select id="qm"></select></label></div><div class="kpis" id="qk"></div><div class="grid"><div class="card s12"><h2>Dealer-wise sales <span class="mu" id="qn0"></span></h2><div class="bar"><label>Region<select id="qsg"></select></label><label>Zone<select id="qsz"></select></label><input id="qs" class="qs" placeholder="Search dealer"></div><div class="sc" style="max-height:460px"><table class="qt" id="q0"></table></div></div><div class="card s12"><h2>Region-wise sales <span class="mu" id="qn1"></span></h2><div class="sc" style="max-height:460px"><table class="qt" id="q1"></table></div></div><div class="card s12"><h2>Zone-wise sales <span class="mu" id="qn2"></span></h2><div class="bar"><label>Region<select id="q2g"></select></label><label>Zone<select id="q2z"></select></label></div><div class="sc" style="max-height:460px"><table class="qt" id="q2"></table></div></div><div class="card s12"><h2>District-wise sales <span class="mu" id="qn3"></span></h2><div class="bar"><label>Region<select id="q3g"></select></label><label>Zone<select id="q3z"></select></label></div><div class="sc" style="max-height:460px"><table class="qt" id="q3"></table></div></div></div></div>
 <div class="note">1 bag = 50 kg (0.05 MT). Delivery lines = rows in the delivery files. Apr 2025 starts on 3 Apr and Mar 2025 ends on 30 Mar in the source. The Districts tab shows district volume and YoY growth by year and month (YoY compares the selected months with the same months a year earlier). Dealers Ranking uses Jul–Jun fiscal years (e.g. FY2021-22 = Jul 2021 – Jun 2022); dealers listed as merged are ranked as one dealer under the first code of each group; the rank change and growth % compare the same months of the previous fiscal year; the gap is the volume difference to the dealer ranked directly above. Zone, dealer and district tables follow the Year, Month and Region filters; click a zone to filter dealers and districts to it.</div>
 </main></div>
 <script>
@@ -158,7 +158,7 @@ const Fi=x=>Math.round(v(x)).toLocaleString('en-US');
 const okY=i=>S.y=='all'||YM[i][0]==S.y,okM=i=>YM[i][1]>=S.mf&&YM[i][1]<=S.mt,okR=r=>S.r=='all'||r==S.r;
 function mk(id,cfg){if(typeof Chart==='undefined')return;if(CH[id])CH[id].destroy();Chart.defaults.font.size=innerWidth<600?10:12;Chart.defaults.color=cs('--mu');Chart.defaults.borderColor=cs('--bd');cfg.options=Object.assign({responsive:true,maintainAspectRatio:false},cfg.options);CH[id]=new Chart($(id),cfg)}
 let ACT=1,OVP='';
-function chip(){$('dr').textContent=ACT==7?'Jan – Mar · 2024, 2025, 2026':ACT==6?vrng():ACT==1?OVP:ACT==2?ML[E.f]+' – '+ML[E.t]:ACT==4?ML[W.f]+' – '+ML[W.t]:ACT==5?frng():ML[G.f]+' – '+ML[G.t]}
+function chip(){$('dr').textContent=ACT==7?qrng():ACT==6?vrng():ACT==1?OVP:ACT==2?ML[E.f]+' – '+ML[E.t]:ACT==4?ML[W.f]+' – '+ML[W.t]:ACT==5?frng():ML[G.f]+' – '+ML[G.t]}
 const YC={2018:'#94a3b8',2019:'#fb923c',2020:'#fbbf24',2021:'#f472b6',2022:'#a78bfa',2023:'#34d3b0'},ycol=y=>YC[y]||cs({2024:'--c24',2025:'--c25',2026:'--c26'}[y]);
 const PAL=['#2f8cff','#22d3a0','#8b5cf6','#f5a524','#ec4899','#14b8a6','#f97316','#84cc16','#06b6d4','#e11d48','#a855f7','#eab308','#38bdf8','#fb7185','#64748b'];
 function go(){
@@ -434,12 +434,20 @@ function tv(){
 }
 $('vy').onchange=e=>{V.y=+e.target.value;tv()};$('va').onchange=e=>{V.a=+e.target.value;if(V.a>V.b)V.b=V.a;tv()};$('vb').onchange=e=>{V.b=+e.target.value;if(V.b<V.a)V.a=V.b;tv()};$('vg').onchange=e=>{V.g=e.target.value;vzopts();tv()};$('vz').onchange=e=>{V.z=e.target.value;tv()};$('vp').onchange=e=>{V.p=e.target.value;tv()};
 ['ub','um'].forEach(k=>$(k).addEventListener('click',()=>{if(ACT==6)tv()}));
-// 03 Month Sales Report: Jan-Mar of 2024, 2025, 2026
-const QY=[2024,2025,2026],qcol={};
-QY.forEach((y,a)=>[0,1,2].forEach(m=>{const i=D.ym.indexOf(y+'-0'+(m+1));if(i>=0)qcol[i]=a*3+m}));
-const qagg=(rows,key)=>{const o={};rows.forEach(r=>{const c=qcol[r[0]];if(c==null)return;const k=key(r);(o[k]||(o[k]=Array(9).fill(0)))[c]+=r[3]});return o};
+// Sales Report: any range of calendar years and months
+const QY=[...new Set(D.ym.map(x=>+x.slice(0,4)))],P={ya:QY[0],yb:QY[QY.length-1],ma:1,mb:12,m:'y'};
+const qix=(y,m)=>{const i=(y-2018)*12+m-7;return i>=0&&i<D.ym.length?i:-1};
+const qagg=(rows,key)=>{const o={};rows.forEach(r=>{const k=key(r);(o[k]||(o[k]=Array(D.ym.length).fill(0)))[r[0]]+=r[3]});return o};
 const QD=[qagg(D.dl,r=>MM[r[1]]??r[1]),qagg(D.dl,r=>D.zr[r[2]]),qagg(D.dl,r=>r[2]),qagg(D.ds,r=>r[1])];
-const qyt=(a,y)=>a[y*3]+a[y*3+1]+a[y*3+2],qg=(q,p)=>p>0?xgr(q,p):'–';
+const qrng=()=>(P.ma==P.mb?MN[P.ma-1]:MN[P.ma-1]+' – '+MN[P.mb-1])+' · '+(P.ya==P.yb?P.ya:P.ya+' – '+P.yb);
+const qms=()=>MN.map((x,i)=>i+1).filter(m=>m>=P.ma&&m<=P.mb);
+const qys=()=>QY.filter(y=>y>=P.ya&&y<=P.yb&&qms().some(m=>qix(y,m)>=0));
+const qsum=(a,y)=>qms().reduce((t,m)=>{const i=qix(y,m);return i<0?t:t+a[i]},0);
+// growth compares only the months that exist in both years
+function qg(a,y){let c=0,p=0;qms().forEach(m=>{const i=qix(y,m),j=qix(y-1,m);if(i>=0&&j>=0){c+=a[i];p+=a[j]}});return p>0?xgr(c,p):'–'}
+['ya','yb'].forEach(k=>opt(k,QY.map(y=>[y,y])));['ma','mb'].forEach(k=>opt(k,MN.map((n,i)=>[i+1,n])));opt('qm',[['y','Yearly totals'],['m','Monthly detail']]);
+[['ya','yb'],['ma','mb']].forEach(([f,t])=>{$(f).onchange=e=>{P[f]=+e.target.value;if(P[f]>P[t])P[t]=P[f];qr()};$(t).onchange=e=>{P[t]=+e.target.value;if(P[t]<P[f])P[f]=P[t];qr()}});
+$('qm').onchange=e=>{P.m=e.target.value;qr()};
 const Q={g:'all',z:'all'};
 function qzopts(){const L=D.zn.map((n,i)=>i).filter(i=>Q.g=='all'||D.zr[i]==Q.g);if(Q.z!='all'&&!L.includes(+Q.z))Q.z='all';opt('qsz',[['all','All zones ('+L.length+')'],...L.map(i=>[i,D.zn[i]+' ('+D.reg[D.zr[i]]+')'])]);$('qsz').value=Q.z}
 opt('qsg',[['all','All regions'],...D.reg.map((n,i)=>[i,n])]);qzopts();
@@ -450,19 +458,20 @@ const QF={2:{g:'all',z:'all'},3:{g:'all',z:'all'}};
  opt('q'+n+'g',[['all','All regions'],...D.reg.map((x,i)=>[i,x])]);zo();
  $('q'+n+'g').onchange=e=>{f.g=e.target.value;zo();qr()};$('q'+n+'z').onchange=e=>{f.z=e.target.value;qr()}});
 function qr(){
- const U=S.u==1?'bags':'MT',names=[D.dn,D.reg,D.zn,D.sn],find=$('qs').value.trim().toLowerCase();chip();
- const all=Array(9).fill(0);Object.values(QD[1]).forEach(a=>a.forEach((q,c)=>all[c]+=q));
- $('qk').innerHTML=QY.map((y,k)=>`<div class="card k"><div class="l">Jan – Mar ${y}</div><div class="v">${F(qyt(all,k))} ${U}</div><div class="d">${k?qg(qyt(all,k),qyt(all,k-1))+' vs '+(y-1):'base year'}</div></div>`).join('');
- const cells=a=>QY.map((y,k)=>[0,1,2].map(m=>`<td>${Fi(a[k*3+m])}</td>`).join('')+`<td><b>${Fi(qyt(a,k))}</b></td>`).join('')+`<td>${qg(qyt(a,1),qyt(a,0))}</td><td>${qg(qyt(a,2),qyt(a,1))}</td>`;
+ const U=S.u==1?'bags':'MT',names=[D.dn,D.reg,D.zn,D.sn],find=$('qs').value.trim().toLowerCase(),Y=qys(),mo=P.m=='m';chip();
+ ['ya','yb','ma','mb'].forEach(k=>$(k).value=P[k]);$('qm').value=P.m;
+ const total=L=>{const t=Array(D.ym.length).fill(0);L.forEach(a=>a.forEach((q,i)=>t[i]+=q));return t},all=total(Object.values(QD[1]));
+ $('qk').innerHTML=Y.map(y=>`<div class="card k"><div class="l">${y}</div><div class="v">${F(qsum(all,y))} ${U}</div><div class="d">${qg(all,y)} vs ${y-1}</div></div>`).join('');
+ const ms=y=>mo?qms().filter(m=>qix(y,m)>=0):[];
+ const cells=a=>Y.map(y=>ms(y).map(m=>`<td>${Fi(a[qix(y,m)])}</td>`).join('')+`<td><b>${Fi(qsum(a,y))}</b></td><td>${qg(a,y)}</td>`).join('');
  QD.forEach((o,n)=>{
   if(n==0&&(Q.g!='all'||Q.z!='all'))o=qagg(D.dl.filter(r=>(Q.g=='all'||D.zr[r[2]]==Q.g)&&(Q.z=='all'||r[2]==Q.z)),r=>MM[r[1]]??r[1]);
   const f=QF[n];if(f&&(f.g!='all'||f.z!='all'))o=qagg((n==2?D.dl:D.ds).filter(r=>(f.g=='all'||D.zr[r[2]]==f.g)&&(f.z=='all'||r[2]==f.z)),r=>n==2?r[2]:r[1]);
-  let L=Object.entries(o).filter(([k,a])=>a.some(q=>q));
-  L.sort(n==0||n==3?(x,y)=>qyt(y[1],2)-qyt(x[1],2):(x,y)=>x[0]-y[0]);
+  let L=Object.entries(o).filter(([k,a])=>Y.some(y=>qsum(a,y)));
+  const top=Y[Y.length-1];L.sort(n==0||n==3?(x,z)=>qsum(z[1],top)-qsum(x[1],top):(x,z)=>x[0]-z[0]);
   if(n==0&&find)L=L.filter(([k])=>xsn(+k).includes(find));
-  const tot=Array(9).fill(0);L.forEach(([k,a])=>a.forEach((q,c)=>tot[c]+=q));
   $('qn'+n).textContent='· '+L.length+' · '+U;
-  $('q'+n).innerHTML='<tr><th>'+['Dealer','Region','Zone','District'][n]+'</th>'+QY.map(y=>['Jan','Feb','Mar','Total'].map(m=>`<th>${m} ${y}</th>`).join('')).join('')+'<th>Growth 25 vs 24</th><th>Growth 26 vs 25</th></tr>'+L.map(([k,a])=>`<tr><td>${esc(names[n][k])}</td>${cells(a)}</tr>`).join('')+`<tr class="tot"><td>Total</td>${cells(tot)}</tr>`;
+  $('q'+n).innerHTML='<tr><th>'+['Dealer','Region','Zone','District'][n]+'</th>'+Y.map(y=>ms(y).map(m=>`<th>${MN[m-1]} ${y}</th>`).join('')+`<th>Total ${y}</th><th>Growth ${y}</th>`).join('')+'</tr>'+L.map(([k,a])=>`<tr><td>${esc(names[n][k])}</td>${cells(a)}</tr>`).join('')+`<tr class="tot"><td>Total</td>${cells(total(L.map(x=>x[1])))}</tr>`;
  });
 }
 $('qs').oninput=()=>qr();

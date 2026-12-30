@@ -56,7 +56,7 @@ h2{font-size:13px;margin:0 0 8px}.cv{position:relative;height:260px}
 #q,#es,#gq{width:100%;max-width:340px;margin-bottom:4px}#es,#gq{min-width:150px;width:auto}#gs{margin-left:8px;padding:3px 6px}
 .mu{color:var(--mu);font-weight:400;font-size:11px}.sh{display:inline-block;height:6px;background:var(--ac);border-radius:3px;vertical-align:middle;margin-right:4px}tr.sel td{background:rgba(47,140,255,.2)}.sc td:nth-child(2){text-align:left;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #xt td:nth-child(2){max-width:340px}
-#vt td:nth-child(2),#vt th:nth-child(2){text-align:left}
+#vtz td:nth-child(2),#vtz th:nth-child(2),#vtf td:nth-child(2),#vtf th:nth-child(2){text-align:left}
 .qt th,.qt td{white-space:nowrap}.qt td:first-child,.qt th:first-child{text-align:left}
 .qs{background:#070f26;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;font:inherit;margin-bottom:8px}
 #vp{background:#070f26;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;font:inherit;min-width:180px}
@@ -140,7 +140,9 @@ td,th{white-space:nowrap}.seg{max-width:100%;overflow-x:auto}.seg button{white-s
 <div class="card s12"><h2>Dealer ranking <span class="mu" id="xn"></span></h2><div class="sc" style="max-height:520px"><table id="xt"></table></div></div>
 <div class="card s12"><h2>Top 10 dealers</h2><div class="cv"><canvas id="x1"></canvas></div></div></div></div>
 <div id="tv" style="display:none"><div class="bar"><label>Fiscal Year<select id="vy"></select></label><label>Month From<select id="va"></select></label><label>Month To<select id="vb"></select></label><label>Region<select id="vg"></select></label><label>Zone<select id="vz"></select></label><label>Party code<input id="vp" list="vl" placeholder="All parties"><datalist id="vl"></datalist></label></div>
-<div class="kpis" id="vk"></div><div class="grid"><div class="card s12"><h2>Target vs. Sales <span class="mu" id="vn"></span></h2><div class="sc" style="max-height:560px"><table id="vt"></table></div></div></div></div>
+<div class="kpis" id="vk"></div><div class="grid"><div class="card s12"><h2>Region-wise Target vs. Sales <span class="mu" id="vn"></span></h2><div class="sc" style="max-height:560px"><table id="vt"></table></div></div>
+<div class="card s12"><h2>Zone summary · Fiscal Year total <span class="mu" id="vfn"></span></h2><div class="sc" style="max-height:560px"><table id="vtf"></table></div></div>
+<div class="card s12"><h2>Zone-wise Target vs. Sales</h2><div class="sc" style="max-height:560px"><table id="vtz"></table></div></div></div></div>
 <div id="qv" style="display:none"><div class="bar"><label>Year From<select id="ya"></select></label><label>Year To<select id="yb"></select></label><label>Month From<select id="ma"></select></label><label>Month To<select id="mb"></select></label><label>Show<select id="qm"></select></label></div><div class="kpis" id="qk"></div><div class="grid"><div class="card s12"><h2>Dealer-wise sales <span class="mu" id="qn0"></span></h2><div class="bar"><label>Region<select id="qsg"></select></label><label>Zone<select id="qsz"></select></label><input id="qs" class="qs" placeholder="Search dealer"></div><div class="sc" style="max-height:460px"><table class="qt" id="q0"></table></div></div><div class="card s12"><h2>Region-wise sales <span class="mu" id="qn1"></span></h2><div class="sc" style="max-height:460px"><table class="qt" id="q1"></table></div></div><div class="card s12"><h2>Zone-wise sales <span class="mu" id="qn2"></span></h2><div class="bar"><label>Region<select id="q2g"></select></label><label>Zone<select id="q2z"></select></label></div><div class="sc" style="max-height:460px"><table class="qt" id="q2"></table></div></div><div class="card s12"><h2>District-wise sales <span class="mu" id="qn3"></span></h2><div class="bar"><label>Region<select id="q3g"></select></label><label>Zone<select id="q3z"></select></label></div><div class="sc" style="max-height:460px"><table class="qt" id="q3"></table></div></div></div></div>
 <div class="note">1 bag = 50 kg (0.05 MT). Delivery lines = rows in the delivery files. Apr 2025 starts on 3 Apr and Mar 2025 ends on 30 Mar in the source. The Districts tab shows district volume and YoY growth by year and month (YoY compares the selected months with the same months a year earlier). Dealers Ranking uses Jul–Jun fiscal years (e.g. FY2021-22 = Jul 2021 – Jun 2022); dealers listed as merged are ranked as one dealer under the first code of each group; the rank change and growth % compare the same months of the previous fiscal year; the gap is the volume difference to the dealer ranked directly above. Zone, dealer and district tables follow the Year, Month and Region filters; click a zone to filter dealers and districts to it.</div>
 </main></div>
@@ -418,19 +420,31 @@ function tv(){
  const code=V.p.trim(),sel=code?PT.c.find(x=>String(x[0])==code):null,bad=code&&!sel,g=sel?sel[2]:null;
  const all=FM.map((_,i)=>i).filter(m=>m>=V.a&&m<=V.b),sold=all.filter(m=>midx(V.y,m)>=0&&midx(V.y,m)<=last),months=sold.length?sold:all;
  const R=[];
- if(!bad)months.forEach(m=>{const i=midx(V.y,m),has=i>=0&&i<=last,o={},at=z=>o[z]||(o[z]={z,t:0,s:0,p:null});
+ const collect=(ms,R)=>ms.forEach(m=>{const i=midx(V.y,m),has=i>=0&&i<=last,o={},at=z=>o[z]||(o[z]={z,t:0,s:0,p:null});
   (tr[i]||[]).forEach(([z,gg,c,t])=>{if((g!=null&&gg!=g)||!vok(z))return;at(z).t+=t;});
   const src=k=>g==null?zs[k]||{}:(gs[g]||{})[k]||{};
   if(has)Object.entries(src(i)).forEach(([z,q])=>{if(vok(+z))at(+z).s+=q});
   if(has&&i>=12)Object.entries(src(i-12)).forEach(([z,q])=>{const y=+z==z28&&i>=96&&i<=100?z27:+z;if(vok(y)){const r=at(y);r.p=(r.p||0)+q}});
   Object.values(o).forEach(r=>{if(r.t||r.s||r.p)R.push({...r,m,has,reg:r.z<0?99:D.zr[r.z]})})});
+ if(!bad)collect(months,R);
  R.sort((a,b)=>a.reg-b.reg||a.z-b.z||a.m-b.m);
  const sum=k=>R.reduce((a,r)=>a+(r[k]||0),0),T=sum('t'),has=R.some(r=>r.has),Sv=sum('s'),P=sum('p');
  const ach=(s,t,h)=>h&&t?(100*s/t).toFixed(2)+'%':'–',gr_=(s,p,h)=>h&&p>0?xgr(s,p):'–';
  chip();
  $('vk').innerHTML=[['Target',F(T)+' '+U,vrng()],['Sales',has?F(Sv)+' '+U:'–',has?'delivered':'no sales data yet'],['Achievement',ach(Sv,T,has),'sales ÷ target'],['Sales growth',gr_(Sv,P,has),'vs same period last year']].map(k=>`<div class="card k"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`).join('');
  $('vn').textContent=bad?'':(sel?'· '+sel[0]+' '+sel[1]+(PT.c.filter(x=>x[2]==g).length>1?' (combined with codes '+PT.c.filter(x=>x[2]==g&&x!=sel).map(x=>x[0]).join(', ')+', which share its dealer)':''):'· all parties')+(months.length<all.length?' · months with sales data only':'');
- $('vt').innerHTML='<tr><th>Region</th><th>Zone</th><th>Fiscal Year</th><th>Month</th><th>Target ('+U+')</th><th>Sales ('+U+')</th><th>Achv %</th><th>Sales growth</th></tr>'+(R.length?R.map(r=>`<tr><td>${r.z<0?'Not matched':D.reg[r.reg]}</td><td>${r.z<0?'–':D.zn[r.z]}</td><td>${fyl(V.y)}</td><td>${fmy(V.y,r.m)}</td><td>${Fi(r.t)}</td><td>${r.has?Fi(r.s):'–'}</td><td>${ach(r.s,r.t,r.has)}</td><td>${gr_(r.s,r.p,r.has)}</td></tr>`).join('')+`<tr class="tot"><td>Total</td><td></td><td></td><td></td><td>${Fi(T)}</td><td>${has?Fi(Sv):'–'}</td><td>${ach(Sv,T,has)}</td><td>${gr_(Sv,P,has)}</td></tr>`:`<tr><td colspan="8">${bad?'Party code '+esc(code)+' is not in the target sheet.':'No target or sales for this selection.'}</td></tr>`);
+ // region card adds the zone rows together; zone card lists them
+ const RG={};R.forEach(r=>{const k=r.reg+'|'+r.m,x=RG[k]||(RG[k]={z:r.z,reg:r.reg,m:r.m,has:r.has,t:0,s:0,p:null});x.t+=r.t;x.s+=r.s;if(r.p!=null)x.p=(x.p||0)+r.p});
+ const table=(L,zone)=>'<tr><th>Region</th>'+(zone?'<th>Zone</th>':'')+'<th>Fiscal Year</th><th>Month</th><th>Target ('+U+')</th><th>Sales ('+U+')</th><th>Achv %</th><th>Sales growth</th></tr>'+(L.length?L.map(r=>`<tr><td>${r.z<0?'Not matched':D.reg[r.reg]}</td>${zone?`<td>${r.z<0?'–':D.zn[r.z]}</td>`:''}<td>${fyl(V.y)}</td><td>${fmy(V.y,r.m)}</td><td>${Fi(r.t)}</td><td>${r.has?Fi(r.s):'–'}</td><td>${ach(r.s,r.t,r.has)}</td><td>${gr_(r.s,r.p,r.has)}</td></tr>`).join('')+`<tr class="tot"><td>Total</td>${zone?'<td></td>':''}<td></td><td></td><td>${Fi(T)}</td><td>${has?Fi(Sv):'–'}</td><td>${ach(Sv,T,has)}</td><td>${gr_(Sv,P,has)}</td></tr>`:`<tr><td colspan="${zone?8:7}">${bad?'Party code '+esc(code)+' is not in the target sheet.':'No target or sales for this selection.'}</td></tr>`);
+ $('vt').innerHTML=table(Object.values(RG).sort((a,b)=>a.reg-b.reg||a.m-b.m),false);
+ $('vtz').innerHTML=table(R,true);
+ // zone summary: the whole fiscal year, whatever Month From / To say
+ const year=FM.map((_,i)=>i),ysold=year.filter(m=>midx(V.y,m)>=0&&midx(V.y,m)<=last),ym=ysold.length?ysold:year,Y=[],ZT={};
+ if(!bad)collect(ym,Y);
+ Y.forEach(r=>{const x=ZT[r.z]||(ZT[r.z]={z:r.z,reg:r.reg,has:r.has,t:0,s:0,p:null});x.t+=r.t;x.s+=r.s;if(r.p!=null)x.p=(x.p||0)+r.p});
+ const Z=Object.values(ZT).sort((a,b)=>a.reg-b.reg||a.z-b.z),tot=k=>Z.reduce((a,r)=>a+(r[k]||0),0),yh=Z.some(r=>r.has),row=(t,s,p,h)=>`<td>${Fi(t)}</td><td>${h?Fi(s):'–'}</td><td>${ach(s,t,h)}</td><td>${gr_(s,p,h)}</td>`;
+ $('vfn').textContent='· '+fyl(V.y)+' · '+fmy(V.y,ym[0])+' – '+fmy(V.y,ym[ym.length-1]);
+ $('vtf').innerHTML='<tr><th>Region</th><th>Zone</th><th>Fiscal Year</th><th>Target ('+U+')</th><th>Sales ('+U+')</th><th>Achv %</th><th>Sales growth</th></tr>'+(Z.length?Z.map(r=>`<tr><td>${D.reg[r.reg]}</td><td>${D.zn[r.z]}</td><td>${fyl(V.y)}</td>${row(r.t,r.s,r.p,r.has)}</tr>`).join('')+`<tr class="tot"><td>Total</td><td></td><td></td>${row(tot('t'),tot('s'),tot('p'),yh)}</tr>`:'<tr><td colspan="7">No target or sales for this selection.</td></tr>');
 }
 $('vy').onchange=e=>{V.y=+e.target.value;tv()};$('va').onchange=e=>{V.a=+e.target.value;if(V.a>V.b)V.b=V.a;tv()};$('vb').onchange=e=>{V.b=+e.target.value;if(V.b<V.a)V.a=V.b;tv()};$('vg').onchange=e=>{V.g=e.target.value;vzopts();tv()};$('vz').onchange=e=>{V.z=e.target.value;tv()};$('vp').onchange=e=>{V.p=e.target.value;tv()};
 ['ub','um'].forEach(k=>$(k).addEventListener('click',()=>{if(ACT==6)tv()}));
